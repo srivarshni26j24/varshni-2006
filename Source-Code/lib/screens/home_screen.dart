@@ -472,10 +472,10 @@ class HomeScreen extends StatelessWidget {
                 onTap: onOpenReference,
               ),
               _QuickReferenceTile(
-                icon: Icons.assignment_outlined,
-                title: 'Procedures',
-                subtitle: 'Step-by-step',
-                onTap: onExploreServices,
+                icon: Icons.checklist_rounded,
+                title: 'Eligibility guide',
+                subtitle: 'Who may qualify',
+                onTap: () => Navigator.of(context).pushNamed(AppRoutes.eligibility),
               ),
               _QuickReferenceTile(
                 icon: Icons.quiz_outlined,

@@ -320,6 +320,32 @@ void main() {
     expect(find.text('Name (A–Z)'), findsOneWidget);
   });
 
+  testWidgets('Eligibility Guide displays criteria and simple qualification examples', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.eligibility));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Eligibility Guide'), findsOneWidget);
+    expect(find.text('Understand who may qualify'), findsOneWidget);
+
+    final criteriaLabels = [
+      'Age requirement',
+      'Income criteria',
+      'Occupation',
+      'Location',
+      'Other conditions',
+      'May qualify',
+      'Usually does not qualify',
+    ];
+    for (final label in criteriaLabels) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        180,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text(label), findsAtLeastNWidgets(1));
+    }
+  });
+
   test('Validators normalize queries and validate HTTPS URLs', () {
     expect(Validators.normalizeQuery('  Health Card  '), 'health card');
     expect(Validators.isValidHttpsUrl('https://example.gov/scheme'), isTrue);

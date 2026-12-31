@@ -5,8 +5,11 @@ import 'package:provider/provider.dart';
 import '../models/scheme_model.dart';
 import '../providers/bookmark_provider.dart';
 import '../providers/recently_viewed_provider.dart';
+import '../routes/app_routes.dart';
+import '../services/eligibility_data_service.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/eligibility_breakdown.dart';
 import '../widgets/info_section_card.dart';
 import '../widgets/step_tile.dart';
 
@@ -52,6 +55,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
     final completedSteps = bookmarks.completedStepCount(scheme.id, totalSteps);
     final progress = totalSteps == 0 ? 0.0 : completedSteps / totalSteps;
     final links = scheme.resolvedOfficialLinks;
+    final eligibilityDetails = EligibilityDataService.forSchemeId(scheme.id);
 
     return Scaffold(
       appBar: AppBar(
@@ -222,24 +226,11 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
           InfoSectionCard(
             title: 'Eligibility',
             icon: Icons.checklist_rounded,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: scheme.eligibility
-                  .map(
-                    (item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.person_outline_rounded, size: 20, color: colors.primary),
-                          const SizedBox(width: 10),
-                          Expanded(child: Text(item, style: textTheme.bodyMedium)),
-                        ],
-                      ),
-                    ),
-                  )
-                  .toList(),
+            trailing: TextButton(
+              onPressed: () => Navigator.of(context).pushNamed(AppRoutes.eligibility),
+              child: const Text('Compare all'),
             ),
+            child: EligibilityBreakdown(details: eligibilityDetails),
           ),
           const SizedBox(height: 14),
 
