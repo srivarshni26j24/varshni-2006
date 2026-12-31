@@ -5,6 +5,7 @@ import '../models/service_procedure_model.dart';
 import '../providers/bookmark_provider.dart';
 import '../providers/recently_viewed_provider.dart';
 import '../theme/app_colors.dart';
+import '../widgets/document_guide_list.dart';
 import '../widgets/info_section_card.dart';
 import '../widgets/step_tile.dart';
 
@@ -144,23 +145,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           InfoSectionCard(
             title: 'Documents checklist',
             icon: Icons.folder_copy_outlined,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: service.requiredDocuments
-                  .map(
-                    (doc) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.description_outlined, size: 20, color: colors.primary),
-                          const SizedBox(width: 10),
-                          Expanded(child: Text(doc, style: textTheme.bodyMedium)),
-                        ],
-                      ),
-                    ),
-                  )
-                  .toList(),
+            child: DocumentGuideList(
+              parentId: service.id,
+              documentNames: service.requiredDocuments,
             ),
           ),
           const SizedBox(height: 14),

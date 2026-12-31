@@ -54,6 +54,8 @@ abstract final class GuidanceDataService {
         'Keep clear scans or photocopies ready (plus originals for office visits)',
       ],
       icon: Icons.folder_copy_outlined,
+      actionLabel: 'Open documents guide',
+      actionRoute: AppRoutes.documents,
     ),
     GuidanceStage(
       stageNumber: 4,

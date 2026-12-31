@@ -9,6 +9,7 @@ import '../routes/app_routes.dart';
 import '../services/eligibility_data_service.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/document_guide_list.dart';
 import '../widgets/eligibility_breakdown.dart';
 import '../widgets/info_section_card.dart';
 import '../widgets/step_tile.dart';
@@ -238,28 +239,13 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
           InfoSectionCard(
             title: 'Required documents',
             icon: Icons.folder_copy_outlined,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Keep clear copies ready and make sure your name matches on every document.',
-                  style: textTheme.bodySmall,
-                ),
-                const SizedBox(height: 12),
-                ...scheme.requiredDocuments.map(
-                  (doc) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.description_outlined, size: 20, color: colors.primary),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(doc, style: textTheme.bodyMedium)),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+            trailing: TextButton(
+              onPressed: () => Navigator.of(context).pushNamed(AppRoutes.documents),
+              child: const Text('All guides'),
+            ),
+            child: DocumentGuideList(
+              parentId: scheme.id,
+              documentNames: scheme.requiredDocuments,
             ),
           ),
           const SizedBox(height: 14),

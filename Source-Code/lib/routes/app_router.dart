@@ -5,6 +5,7 @@ import '../models/scheme_model.dart';
 import '../models/service_procedure_model.dart';
 import '../screens/app_shell.dart';
 import '../screens/category_schemes_screen.dart';
+import '../screens/documents_guide_screen.dart';
 import '../screens/eligibility_guide_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/reference_screen.dart';
@@ -113,6 +114,12 @@ abstract final class AppRouter {
           builder: (_) => StepGuidanceScreen(
             initialServiceId: args is String ? args : null,
           ),
+        );
+
+      case AppRoutes.documents:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const DocumentsGuideScreen(),
         );
 
       case AppRoutes.settings:

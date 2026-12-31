@@ -366,6 +366,22 @@ void main() {
     expect(find.text('Address Update Procedure (Sample)'), findsNWidgets(2));
   });
 
+  testWidgets('Documents Guide explains why, where, how and tracks readiness', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.documents));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Documents Guide'), findsOneWidget);
+    expect(find.text('Prepare your documents once'), findsOneWidget);
+    expect(find.text('0 of 4 documents ready'), findsOneWidget);
+    expect(find.textContaining('Why it is needed:', findRichText: true), findsAtLeastNWidgets(1));
+    expect(find.textContaining('Where to obtain it:', findRichText: true), findsAtLeastNWidgets(1));
+    expect(find.textContaining('How to prepare:', findRichText: true), findsAtLeastNWidgets(1));
+
+    await tester.tap(find.byTooltip('Mark document ready').first);
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 4 documents ready'), findsOneWidget);
+  });
+
   test('Validators normalize queries and validate HTTPS URLs', () {
     expect(Validators.normalizeQuery('  Health Card  '), 'health card');
     expect(Validators.isValidHttpsUrl('https://example.gov/scheme'), isTrue);
