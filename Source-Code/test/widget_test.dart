@@ -403,6 +403,46 @@ void main() {
     expect(find.text('https://www.myscheme.gov.in'), findsOneWidget);
   });
 
+  testWidgets('Practical Examples clearly labels fictional cases and demos', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.examples));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Practical Examples'), findsOneWidget);
+    expect(find.text('FICTIONAL EXAMPLES • LEARNING GUIDE'), findsOneWidget);
+    expect(find.text('FICTIONAL EXAMPLE'), findsAtLeastNWidgets(1));
+
+    final exampleScroll = find
+        .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+        .first;
+
+    Future<void> scrollTo(Finder target) async {
+      for (var i = 0; i < 15 && target.evaluate().isEmpty; i++) {
+        await tester.drag(exampleScroll, const Offset(0, -240));
+        await tester.pumpAndSettle();
+      }
+      expect(target, findsAtLeastNWidgets(1));
+    }
+
+    await scrollTo(find.text('1. Sample eligibility situation'));
+    await scrollTo(find.text('2. Document preparation example'));
+    await scrollTo(find.text('3. Application procedure demonstration'));
+
+    // Scroll horizontal CategoryChipBar to Housing and tap it
+    final housingChip = find.widgetWithText(FilterChip, 'Housing');
+    await tester.scrollUntilVisible(
+      housingChip,
+      160,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.right)
+          .first,
+    );
+    await tester.ensureVisible(housingChip);
+    await tester.pumpAndSettle();
+    await tester.tap(housingChip);
+    await tester.pumpAndSettle();
+    expect(find.text('Checking Eligibility When You Already Own a Home'), findsOneWidget);
+  });
+
   test('Validators normalize queries and validate HTTPS URLs', () {
     expect(Validators.normalizeQuery('  Health Card  '), 'health card');
     expect(Validators.isValidHttpsUrl('https://example.gov/scheme'), isTrue);

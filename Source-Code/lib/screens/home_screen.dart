@@ -460,6 +460,26 @@ class HomeScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).pushNamed(AppRoutes.guidance),
             ),
           ),
+          const SizedBox(height: 10),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.lightbulb_outline_rounded, color: colors.primary),
+              ),
+              title: Text('Practical real-life examples', style: textTheme.titleSmall),
+              subtitle: const Text('Fictional case studies for eligibility, docs & steps'),
+              trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.examples),
+            ),
+          ),
           const SizedBox(height: 20),
 
           Text(
