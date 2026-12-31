@@ -60,4 +60,12 @@ class LocalStorageService {
   Future<void> saveStringSet(String key, Set<String> values) async {
     await _prefs.setStringList(key, values.toList()..sort());
   }
+
+  List<String> loadStringList(String key) {
+    return _prefs.getStringList(key) ?? const <String>[];
+  }
+
+  Future<void> saveStringList(String key, List<String> values) async {
+    await _prefs.setStringList(key, values);
+  }
 }

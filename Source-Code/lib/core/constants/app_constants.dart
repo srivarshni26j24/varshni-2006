@@ -11,6 +11,7 @@ abstract final class AppConstants {
   static const String bookmarkedSchemeIdsKey = 'benivo_bookmarked_schemes';
   static const String bookmarkedServiceIdsKey = 'benivo_bookmarked_services';
   static const String completedStepKeysKey = 'benivo_completed_steps';
+  static const String recentlyViewedKey = 'benivo_recently_viewed';
 
   // Common category identifiers
   static const String categoryAll = 'all';

@@ -3,17 +3,33 @@ import 'package:provider/provider.dart';
 
 import '../models/service_procedure_model.dart';
 import '../providers/bookmark_provider.dart';
+import '../providers/recently_viewed_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/info_section_card.dart';
 import '../widgets/step_tile.dart';
 
-class ServiceDetailScreen extends StatelessWidget {
+class ServiceDetailScreen extends StatefulWidget {
   const ServiceDetailScreen({super.key, required this.service});
 
   final ServiceProcedure service;
 
   @override
+  State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
+}
+
+class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<RecentlyViewedProvider>().recordService(widget.service);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final service = widget.service;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;

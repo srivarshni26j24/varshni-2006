@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'core/constants/app_constants.dart';
 import 'providers/app_settings_provider.dart';
 import 'providers/bookmark_provider.dart';
+import 'providers/recently_viewed_provider.dart';
 import 'routes/app_router.dart';
 import 'routes/app_routes.dart';
 import 'services/local_storage_service.dart';
@@ -25,6 +26,7 @@ class BenivoApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AppSettingsProvider(storage: storage)),
         ChangeNotifierProvider(create: (_) => BookmarkProvider(storage: storage)),
+        ChangeNotifierProvider(create: (_) => RecentlyViewedProvider(storage: storage)),
       ],
       child: Consumer<AppSettingsProvider>(
         builder: (context, settings, _) {

@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../models/service_procedure_model.dart';
 import '../routes/app_routes.dart';
+import 'explore_screen.dart';
 import 'home_screen.dart';
-import 'reference_screen.dart';
-import 'schemes_screen.dart';
-import 'services_screen.dart';
+import 'profile_screen.dart';
+import 'quiz_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -16,11 +17,20 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
+  ExploreTab _exploreTab = ExploreTab.schemes;
   String _selectedSchemeCategory = AppConstants.categoryAll;
+  ServiceMode? _selectedServiceMode;
 
-  void _openTab(int index, {String? schemeCategory}) {
+  void _openTab(
+    int index, {
+    ExploreTab? exploreTab,
+    String? schemeCategory,
+  }) {
     setState(() {
       _selectedIndex = index;
+      if (exploreTab != null) {
+        _exploreTab = exploreTab;
+      }
       if (schemeCategory != null) {
         _selectedSchemeCategory = schemeCategory;
       }
@@ -34,19 +44,29 @@ class _AppShellState extends State<AppShell> {
         key: const ValueKey('tab-home'),
         onExploreSchemes: ({String? categoryId}) => _openTab(
           1,
+          exploreTab: ExploreTab.schemes,
           schemeCategory: categoryId ?? AppConstants.categoryAll,
         ),
-        onExploreServices: () => _openTab(2),
+        onExploreServices: () => _openTab(
+          1,
+          exploreTab: ExploreTab.services,
+        ),
+        onOpenQuiz: () => _openTab(2),
         onOpenSearch: () => Navigator.of(context).pushNamed(AppRoutes.search),
         onOpenSaved: () => Navigator.of(context).pushNamed(AppRoutes.savedItems),
+        onOpenReference: () => Navigator.of(context).pushNamed(AppRoutes.reference),
       ),
-      SchemesScreen(
-        key: const ValueKey('tab-schemes'),
+      ExploreScreen(
+        key: const ValueKey('tab-explore'),
+        activeTab: _exploreTab,
+        onTabChanged: (tab) => setState(() => _exploreTab = tab),
         selectedCategoryId: _selectedSchemeCategory,
         onCategoryChanged: (categoryId) => setState(() => _selectedSchemeCategory = categoryId),
+        selectedMode: _selectedServiceMode,
+        onModeChanged: (mode) => setState(() => _selectedServiceMode = mode),
       ),
-      const ServicesScreen(key: ValueKey('tab-services')),
-      const ReferenceScreen(key: ValueKey('tab-reference')),
+      const QuizScreen(key: ValueKey('tab-quiz')),
+      const ProfileScreen(key: ValueKey('tab-profile')),
     ];
 
     return Scaffold(
@@ -82,19 +102,19 @@ class _AppShellState extends State<AppShell> {
               label: 'Home',
             ),
             NavigationDestination(
-              icon: Icon(Icons.account_balance_outlined),
-              selectedIcon: Icon(Icons.account_balance_rounded),
-              label: 'Schemes',
+              icon: Icon(Icons.explore_outlined),
+              selectedIcon: Icon(Icons.explore_rounded),
+              label: 'Explore',
             ),
             NavigationDestination(
-              icon: Icon(Icons.assignment_outlined),
-              selectedIcon: Icon(Icons.assignment_rounded),
-              label: 'Services',
+              icon: Icon(Icons.quiz_outlined),
+              selectedIcon: Icon(Icons.quiz_rounded),
+              label: 'Quiz',
             ),
             NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
-              selectedIcon: Icon(Icons.menu_book_rounded),
-              label: 'Reference',
+              icon: Icon(Icons.person_outline_rounded),
+              selectedIcon: Icon(Icons.person_rounded),
+              label: 'Profile',
             ),
           ],
         ),

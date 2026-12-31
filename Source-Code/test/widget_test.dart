@@ -1,14 +1,16 @@
 import 'package:benivo/app.dart';
 import 'package:benivo/providers/app_settings_provider.dart';
 import 'package:benivo/providers/bookmark_provider.dart';
+import 'package:benivo/providers/recently_viewed_provider.dart';
 import 'package:benivo/routes/app_routes.dart';
+import 'package:benivo/services/seed_catalog_service.dart';
 import 'package:benivo/utils/validators.dart';
 import 'package:benivo/widgets/benivo_logo.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Splash screen displays brand and auto-navigates to Welcome then Home', (tester) async {
+  testWidgets('Splash screen displays brand and auto-navigates to Welcome then Onboarding then Home', (tester) async {
     await tester.pumpWidget(const BenivoApp());
 
     // Initial splash frame shows logo, brand name, tagline, and loading bar.
@@ -56,8 +58,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Schemes'), findsOneWidget);
-    expect(find.textContaining('Exploring as Guest'), findsNothing);
+    expect(find.text('Explore'), findsOneWidget);
+    expect(find.text('Quiz'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('WELCOME BACK'), findsOneWidget);
   });
 
   testWidgets('Onboarding Skip jumps directly to Home', (tester) async {
@@ -69,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Schemes'), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
   });
 
   testWidgets('Explore as Guest enters Home with guest indicator', (tester) async {
@@ -79,39 +83,61 @@ void main() {
     await tester.tap(find.text('Explore as Guest'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.textContaining('Exploring as Guest'), findsOneWidget);
+    expect(find.text('Welcome, Guest!'), findsOneWidget);
+    expect(find.text('EXPLORING AS GUEST'), findsOneWidget);
   });
 
-  testWidgets('BENIVO opens in blue-and-white light theme and navigates smoothly', (tester) async {
+  testWidgets('Home dashboard displays required sections and bottom navigation works', (tester) async {
     await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.home));
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.light);
 
     expect(find.text('BENIVO'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Welcome to BENIVO!'), findsOneWidget);
+    expect(find.text('Search schemes, topics, or procedures...'), findsOneWidget);
+    expect(find.text('Scheme categories'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Popular topics'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Popular topics'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Recently viewed'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Recently viewed'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Quick reference'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Quick reference'), findsOneWidget);
+
+    // Bottom navigation tabs: Home, Explore, Quiz, Profile
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
     expect(find.text('Schemes'), findsOneWidget);
     expect(find.text('Services'), findsOneWidget);
-    expect(find.text('Reference'), findsOneWidget);
 
-    await tester.tap(find.text('Schemes'));
+    await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
-    expect(find.text('Government Schemes'), findsOneWidget);
+    expect(find.text('Knowledge Quiz'), findsOneWidget);
 
-    await tester.tap(find.text('Services'));
+    await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Service Procedures'), findsOneWidget);
-
-    await tester.tap(find.text('Reference'));
-    await tester.pumpAndSettle();
-    expect(find.text('Quick Reference'), findsOneWidget);
+    expect(find.text('BENIVO Learner'), findsOneWidget);
   });
 
-  testWidgets('Scheme detail navigation, progress, and bookmark toggle work', (tester) async {
+  testWidgets('Scheme detail records recently viewed and toggles bookmark', (tester) async {
     await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.home));
 
-    await tester.tap(find.text('Schemes'));
+    await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Higher Education Merit Scholarship (Sample)'));
@@ -135,6 +161,19 @@ void main() {
     await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
+
+    // Go back Home and confirm the scheme appears under Recently viewed.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Higher Education Merit Scholarship (Sample)'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Higher Education Merit Scholarship (Sample)'), findsOneWidget);
   });
 
   testWidgets('Settings screen toggles theme mode and text size', (tester) async {
@@ -187,6 +226,24 @@ void main() {
     await provider.toggleScheme('scheme-1');
     expect(provider.isSchemeSaved('scheme-1'), isFalse);
     expect(provider.totalSavedCount, 1);
+  });
+
+  test('RecentlyViewedProvider records, deduplicates, and clears items', () async {
+    final provider = RecentlyViewedProvider();
+    final scheme = SeedCatalogService.schemes.first;
+    final service = SeedCatalogService.services.first;
+
+    await provider.recordScheme(scheme);
+    await provider.recordService(service);
+    expect(provider.items.length, 2);
+    expect(provider.items.first.id, service.id);
+
+    await provider.recordScheme(scheme);
+    expect(provider.items.length, 2);
+    expect(provider.items.first.id, scheme.id);
+
+    await provider.clear();
+    expect(provider.items, isEmpty);
   });
 
   test('Validators normalize queries and validate HTTPS URLs', () {

@@ -3,18 +3,34 @@ import 'package:provider/provider.dart';
 
 import '../models/scheme_model.dart';
 import '../providers/bookmark_provider.dart';
+import '../providers/recently_viewed_provider.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/info_section_card.dart';
 import '../widgets/step_tile.dart';
 
-class SchemeDetailScreen extends StatelessWidget {
+class SchemeDetailScreen extends StatefulWidget {
   const SchemeDetailScreen({super.key, required this.scheme});
 
   final GovernmentScheme scheme;
 
   @override
+  State<SchemeDetailScreen> createState() => _SchemeDetailScreenState();
+}
+
+class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<RecentlyViewedProvider>().recordScheme(widget.scheme);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final scheme = widget.scheme;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;

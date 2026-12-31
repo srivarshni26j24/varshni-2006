@@ -4,6 +4,7 @@ import '../models/scheme_model.dart';
 import '../models/service_procedure_model.dart';
 import '../screens/app_shell.dart';
 import '../screens/onboarding_screen.dart';
+import '../screens/reference_screen.dart';
 import '../screens/saved_items_screen.dart';
 import '../screens/scheme_detail_screen.dart';
 import '../screens/search_screen.dart';
@@ -70,6 +71,12 @@ abstract final class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const SavedItemsScreen(),
+        );
+
+      case AppRoutes.reference:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ReferenceScreen(),
         );
 
       case AppRoutes.settings:

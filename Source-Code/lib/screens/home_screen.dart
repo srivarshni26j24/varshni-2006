@@ -2,28 +2,46 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants/app_constants.dart';
+import '../models/recent_item.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/bookmark_provider.dart';
+import '../providers/recently_viewed_provider.dart';
 import '../routes/app_routes.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/benivo_logo.dart';
-import '../widgets/scheme_card.dart';
-import '../widgets/service_card.dart';
+
+class _PopularTopic {
+  const _PopularTopic({
+    required this.label,
+    required this.icon,
+    required this.itemId,
+    required this.isScheme,
+  });
+
+  final String label;
+  final IconData icon;
+  final String itemId;
+  final bool isScheme;
+}
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.onExploreSchemes,
     required this.onExploreServices,
+    required this.onOpenQuiz,
     required this.onOpenSearch,
     required this.onOpenSaved,
+    required this.onOpenReference,
   });
 
   final void Function({String? categoryId}) onExploreSchemes;
   final VoidCallback onExploreServices;
+  final VoidCallback onOpenQuiz;
   final VoidCallback onOpenSearch;
   final VoidCallback onOpenSaved;
+  final VoidCallback onOpenReference;
 
   static const Map<String, String> _categoryHints = {
     'education': 'Scholarships & aid',
@@ -33,6 +51,67 @@ class HomeScreen extends StatelessWidget {
     'livelihood': 'Training & jobs',
   };
 
+  static const List<_PopularTopic> _popularTopics = [
+    _PopularTopic(
+      label: 'Merit Scholarship',
+      icon: Icons.school_outlined,
+      itemId: 'scheme-edu-scholarship',
+      isScheme: true,
+    ),
+    _PopularTopic(
+      label: 'Health Card',
+      icon: Icons.health_and_safety_outlined,
+      itemId: 'scheme-health-cover',
+      isScheme: true,
+    ),
+    _PopularTopic(
+      label: 'Address Update',
+      icon: Icons.home_outlined,
+      itemId: 'service-address-update',
+      isScheme: false,
+    ),
+    _PopularTopic(
+      label: 'Income Certificate',
+      icon: Icons.receipt_long_outlined,
+      itemId: 'service-income-cert',
+      isScheme: false,
+    ),
+    _PopularTopic(
+      label: 'Housing Subsidy',
+      icon: Icons.home_work_outlined,
+      itemId: 'scheme-housing-assist',
+      isScheme: true,
+    ),
+  ];
+
+  void _openPopularTopic(BuildContext context, _PopularTopic topic) {
+    if (topic.isScheme) {
+      final scheme = SeedCatalogService.schemeById(topic.itemId);
+      if (scheme != null) {
+        Navigator.of(context).pushNamed(AppRoutes.schemeDetail, arguments: scheme);
+      }
+    } else {
+      final service = SeedCatalogService.serviceById(topic.itemId);
+      if (service != null) {
+        Navigator.of(context).pushNamed(AppRoutes.serviceDetail, arguments: service);
+      }
+    }
+  }
+
+  void _openRecentItem(BuildContext context, RecentItem item) {
+    if (item.type == RecentItemType.scheme) {
+      final scheme = SeedCatalogService.schemeById(item.id);
+      if (scheme != null) {
+        Navigator.of(context).pushNamed(AppRoutes.schemeDetail, arguments: scheme);
+      }
+    } else {
+      final service = SeedCatalogService.serviceById(item.id);
+      if (service != null) {
+        Navigator.of(context).pushNamed(AppRoutes.serviceDetail, arguments: service);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -40,16 +119,18 @@ class HomeScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isGuest = context.watch<AppSettingsProvider>().isGuestMode;
     final bookmarks = context.watch<BookmarkProvider>();
+    final recentProvider = context.watch<RecentlyViewedProvider>();
+    final recentItems = recentProvider.items;
+
     final quickCategories = SeedCatalogService.categories
         .where((c) => c.id != AppConstants.categoryAll)
         .toList();
-    final featuredScheme = SeedCatalogService.schemes.first;
-    final featuredService = SeedCatalogService.services.first;
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
         children: [
+          // Brand header with saved & settings shortcuts
           Row(
             children: [
               const BenivoLogo(size: 46),
@@ -96,28 +177,85 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          if (isGuest) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: colors.primaryContainer.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(14),
+
+          // 1. Welcome Message Banner
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: isDark
+                    ? const [Color(0xFF163D6E), Color(0xFF0E2A4D)]
+                    : const [AppColors.primaryBlue, AppColors.primaryBlueDark],
               ),
-              child: Row(
-                children: [
-                  Icon(Icons.person_outline_rounded, size: 18, color: colors.primary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Exploring as Guest — all schemes and service guides are open.',
-                      style: textTheme.bodySmall?.copyWith(color: colors.onPrimaryContainer),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: AppColors.primaryBlue.withValues(alpha: 0.2),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  right: -28,
+                  top: -28,
+                  child: Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      shape: BoxShape.circle,
                     ),
                   ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          isGuest ? 'EXPLORING AS GUEST' : 'WELCOME BACK',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: Colors.white,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        isGuest
+                            ? 'Welcome, Guest!'
+                            : 'Welcome to BENIVO!',
+                        style: textTheme.headlineSmall?.copyWith(color: Colors.white),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Find clear guides for government schemes, documents, and step-by-step services.',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 14),
-          ],
+          ),
+          const SizedBox(height: 16),
+
+          // 2. Search Bar
           Material(
             color: colors.surface,
             borderRadius: BorderRadius.circular(18),
@@ -143,7 +281,7 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Search schemes, documents, or steps...',
+                        'Search schemes, topics, or procedures...',
                         style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     ),
@@ -152,153 +290,33 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 18),
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [Color(0xFF163D6E), Color(0xFF0E2A4D)]
-                    : const [AppColors.primaryBlue, AppColors.primaryBlueDark],
+          const SizedBox(height: 22),
+
+          // 3. Government Scheme Categories
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Scheme categories',
+                style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: isDark
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: AppColors.primaryBlue.withValues(alpha: 0.22),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  right: -28,
-                  top: -28,
-                  child: Container(
-                    width: 130,
-                    height: 130,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 36,
-                  bottom: -36,
-                  child: Container(
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(22),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'EASY FOR ALL AGES',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: Colors.white,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Clear government guidance, one simple step at a time.',
-                        style: textTheme.headlineSmall?.copyWith(
-                          color: Colors.white,
-                          height: 1.25,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'See who can apply, which papers to keep ready, and what to do next.',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.88),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: [
-                          FilledButton.icon(
-                            onPressed: () => onExploreSchemes(),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: AppColors.primaryBlueDark,
-                            ),
-                            icon: const Icon(Icons.account_balance_rounded),
-                            label: const Text('Browse schemes'),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: onExploreServices,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              side: BorderSide(color: Colors.white.withValues(alpha: 0.65), width: 1.4),
-                            ),
-                            icon: const Icon(Icons.assignment_rounded),
-                            label: const Text('Service steps'),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _TrustChip(icon: Icons.format_list_numbered_rounded, label: 'Simple steps'),
-                  _TrustChip(icon: Icons.folder_copy_outlined, label: 'Doc checklist'),
-                  _TrustChip(icon: Icons.offline_pin_outlined, label: 'Works offline'),
-                ],
+              TextButton.icon(
+                onPressed: () => onExploreSchemes(),
+                icon: const Text('See all'),
+                label: const Icon(Icons.chevron_right_rounded, size: 20),
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: 24),
-          Text(
-            'Choose a topic',
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Tap any card to view easy-to-read guides.',
-            style: textTheme.bodySmall,
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: quickCategories.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              mainAxisExtent: 86,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              mainAxisExtent: 82,
             ),
             itemBuilder: (context, index) {
               final category = quickCategories[index];
@@ -308,15 +326,15 @@ class HomeScreen extends StatelessWidget {
                 child: InkWell(
                   onTap: () => onExploreSchemes(categoryId: category.id),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     child: Row(
                       children: [
                         Container(
-                          width: 44,
-                          height: 44,
+                          width: 42,
+                          height: 42,
                           decoration: BoxDecoration(
                             color: colors.primaryContainer,
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(13),
                           ),
                           child: Icon(category.icon, size: 22, color: colors.primary),
                         ),
@@ -332,7 +350,6 @@ class HomeScreen extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(height: 2),
                               Text(
                                 hint,
                                 style: textTheme.bodySmall?.copyWith(fontSize: 12),
@@ -350,54 +367,171 @@ class HomeScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: 24),
+
+          // 4. Popular Topics
+          Text(
+            'Popular topics',
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Quick access to commonly searched guides.',
+            style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 48,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _popularTopics.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final topic = _popularTopics[index];
+                return ActionChip(
+                  avatar: Icon(topic.icon, size: 18, color: colors.primary),
+                  label: Text(topic.label),
+                  onPressed: () => _openPopularTopic(context, topic),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // 5. Recently Viewed Information
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Featured scheme',
+                'Recently viewed',
                 style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
-              TextButton.icon(
-                onPressed: () => onExploreSchemes(),
-                icon: const Text('See all'),
-                label: const Icon(Icons.chevron_right_rounded, size: 20),
-              ),
+              if (recentItems.isNotEmpty)
+                TextButton(
+                  onPressed: recentProvider.clear,
+                  child: const Text('Clear'),
+                ),
             ],
           ),
-          const SizedBox(height: 6),
-          SchemeCard(
-            scheme: featuredScheme,
-            isSaved: bookmarks.isSchemeSaved(featuredScheme.id),
-            onTap: () => Navigator.of(context).pushNamed(
-              AppRoutes.schemeDetail,
-              arguments: featuredScheme,
-            ),
-            onToggleSave: () => bookmarks.toggleScheme(featuredScheme.id),
+          const SizedBox(height: 8),
+          if (recentItems.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(Icons.history_rounded, color: colors.primary),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Nothing viewed yet', style: textTheme.titleSmall),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Schemes and procedures you open will appear here for quick return.',
+                            style: textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            ...recentItems.take(3).map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        leading: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            item.type == RecentItemType.scheme
+                                ? Icons.account_balance_outlined
+                                : Icons.assignment_outlined,
+                            color: colors.primary,
+                            size: 21,
+                          ),
+                        ),
+                        title: Text(
+                          item.title,
+                          style: textTheme.titleSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          '${item.type == RecentItemType.scheme ? 'Scheme' : 'Procedure'} • ${item.subtitle}',
+                          style: textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: Icon(Icons.chevron_right_rounded, color: colors.primary),
+                        onTap: () => _openRecentItem(context, item),
+                      ),
+                    ),
+                  ),
+                ),
+          const SizedBox(height: 24),
+
+          // 6. Quick Reference Section
+          Text(
+            'Quick reference',
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 22),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          const SizedBox(height: 4),
+          Text(
+            'Handy shortcuts whenever you need help.',
+            style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            mainAxisExtent: 124,
             children: [
-              Text(
-                'Popular procedure',
-                style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              _QuickReferenceTile(
+                icon: Icons.bookmarks_outlined,
+                title: 'Saved guides',
+                subtitle: '${bookmarks.totalSavedCount} offline',
+                onTap: onOpenSaved,
               ),
-              TextButton.icon(
-                onPressed: onExploreServices,
-                icon: const Text('See all'),
-                label: const Icon(Icons.chevron_right_rounded, size: 20),
+              _QuickReferenceTile(
+                icon: Icons.menu_book_outlined,
+                title: 'FAQs & tips',
+                subtitle: 'Common answers',
+                onTap: onOpenReference,
+              ),
+              _QuickReferenceTile(
+                icon: Icons.assignment_outlined,
+                title: 'Procedures',
+                subtitle: 'Step-by-step',
+                onTap: onExploreServices,
+              ),
+              _QuickReferenceTile(
+                icon: Icons.quiz_outlined,
+                title: 'Quick quiz',
+                subtitle: 'Test knowledge',
+                onTap: onOpenQuiz,
               ),
             ],
-          ),
-          const SizedBox(height: 6),
-          ServiceCard(
-            service: featuredService,
-            isSaved: bookmarks.isServiceSaved(featuredService.id),
-            onTap: () => Navigator.of(context).pushNamed(
-              AppRoutes.serviceDetail,
-              arguments: featuredService,
-            ),
-            onToggleSave: () => bookmarks.toggleService(featuredService.id),
           ),
         ],
       ),
@@ -405,25 +539,59 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _TrustChip extends StatelessWidget {
-  const _TrustChip({required this.icon, required this.label});
+class _QuickReferenceTile extends StatelessWidget {
+  const _QuickReferenceTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
 
   final IconData icon;
-  final String label;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 17, color: colors.primary),
-        const SizedBox(width: 5),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurface),
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 20, color: colors.primary),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: textTheme.titleSmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                subtitle,
+                style: textTheme.bodySmall?.copyWith(fontSize: 12),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
     );
   }
 }
