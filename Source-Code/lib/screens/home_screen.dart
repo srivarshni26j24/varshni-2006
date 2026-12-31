@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants/app_constants.dart';
+import '../providers/app_settings_provider.dart';
 import '../providers/bookmark_provider.dart';
 import '../routes/app_routes.dart';
 import '../services/seed_catalog_service.dart';
@@ -37,6 +38,7 @@ class HomeScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isGuest = context.watch<AppSettingsProvider>().isGuestMode;
     final bookmarks = context.watch<BookmarkProvider>();
     final quickCategories = SeedCatalogService.categories
         .where((c) => c.id != AppConstants.categoryAll)
@@ -94,6 +96,28 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
+          if (isGuest) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: colors.primaryContainer.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.person_outline_rounded, size: 18, color: colors.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Exploring as Guest — all schemes and service guides are open.',
+                      style: textTheme.bodySmall?.copyWith(color: colors.onPrimaryContainer),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
           Material(
             color: colors.surface,
             borderRadius: BorderRadius.circular(18),

@@ -21,17 +21,31 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2700));
     await tester.pumpAndSettle();
 
-    // Arrives automatically at Welcome screen.
+    // Arrives automatically at Welcome screen with both actions.
     expect(find.text('Welcome to BENIVO'), findsOneWidget);
     expect(find.text('Government services made simple'), findsOneWidget);
+    expect(find.textContaining('understand government schemes, procedures, and services in simple language'), findsOneWidget);
     expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('Explore as Guest'), findsOneWidget);
 
-    // Tapping Get Started opens the Home shell.
+    // Tapping Get Started opens the Home shell without the guest banner.
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Schemes'), findsOneWidget);
+    expect(find.textContaining('Exploring as Guest'), findsNothing);
+  });
+
+  testWidgets('Explore as Guest enters Home with guest indicator', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.welcome));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Explore as Guest'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.textContaining('Exploring as Guest'), findsOneWidget);
   });
 
   testWidgets('BENIVO opens in blue-and-white light theme and navigates smoothly', (tester) async {

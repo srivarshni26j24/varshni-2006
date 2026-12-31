@@ -27,9 +27,11 @@ class AppSettingsProvider extends ChangeNotifier {
   final LocalStorageService? _storage;
   ThemeMode _themeMode;
   AppTextScale _textScale;
+  bool _isGuestMode = false;
 
   ThemeMode get themeMode => _themeMode;
   AppTextScale get textScale => _textScale;
+  bool get isGuestMode => _isGuestMode;
 
   Future<void> setThemeMode(ThemeMode mode) async {
     if (_themeMode == mode) return;
@@ -43,5 +45,11 @@ class AppSettingsProvider extends ChangeNotifier {
     _textScale = scale;
     notifyListeners();
     await _storage?.saveTextScale(scale.factor);
+  }
+
+  void setGuestMode(bool value) {
+    if (_isGuestMode == value) return;
+    _isGuestMode = value;
+    notifyListeners();
   }
 }
