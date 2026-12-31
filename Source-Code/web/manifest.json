@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "BENIVO",
+    "short_name": "BENIVO",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0F4C5C",
+    "theme_color": "#0F4C5C",
+    "description": "BENIVO simplifies government scheme information and government service procedures into clear, accessible steps.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,4 +1,4 @@
-package com.example.rainwater_calculator
+package com.benivo.app
 
 import io.flutter.embedding.android.FlutterActivity
 

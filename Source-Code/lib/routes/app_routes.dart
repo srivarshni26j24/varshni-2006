@@ -1,0 +1,8 @@
+abstract final class AppRoutes {
+  static const String home = '/';
+  static const String schemeDetail = '/schemes/detail';
+  static const String serviceDetail = '/services/detail';
+  static const String search = '/search';
+  static const String savedItems = '/saved';
+  static const String settings = '/settings';
+}

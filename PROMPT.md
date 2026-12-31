@@ -8,9 +8,9 @@
 ```text
 Build a mobile application with Flutter.
 
-App name: <YOUR APP NAME>
-Statement: <1-2 lines: what the app does, and who it is for>
-Outcome: <1-2 lines: what "done" looks like when you open the app>
+App name: Benivo
+Statement: People can find government procedures and service information confusing when details are spread across different sources. This app organizes guidance about scheme information into clear steps and useful reference information.
+Outcome: Users can understand scheme information through topic-specific explanations and examples, test key concepts, and access a concise reference when needed.
 Template: <TEMPLATE REPO URL, or the folder path on this machine>
 Working folder: Source-Code (the Flutter project lives and runs from here)
 
