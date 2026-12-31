@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/bookmark_provider.dart';
 import '../routes/app_routes.dart';
-import '../services/seed_catalog_service.dart';
+import '../services/faq_data_service.dart';
 
 class ReferenceScreen extends StatelessWidget {
   const ReferenceScreen({super.key});
@@ -173,12 +173,21 @@ class ReferenceScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          Text(
-            'Helpful questions & answers',
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Helpful questions & answers',
+                style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.faq),
+                child: const Text('All FAQs'),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          ...SeedCatalogService.faqs.map(
+          ...FaqDataService.faqs.take(5).map(
             (faq) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Card(

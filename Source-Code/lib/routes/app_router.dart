@@ -8,6 +8,7 @@ import '../screens/application_guidance_screen.dart';
 import '../screens/category_schemes_screen.dart';
 import '../screens/documents_guide_screen.dart';
 import '../screens/eligibility_guide_screen.dart';
+import '../screens/faq_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/practical_examples_screen.dart';
 import '../screens/reference_screen.dart';
@@ -134,6 +135,12 @@ abstract final class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const PracticalExamplesScreen(),
+        );
+
+      case AppRoutes.faq:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const FaqScreen(),
         );
 
       case AppRoutes.settings:

@@ -507,10 +507,10 @@ class HomeScreen extends StatelessWidget {
                 onTap: onOpenSaved,
               ),
               _QuickReferenceTile(
-                icon: Icons.menu_book_outlined,
-                title: 'FAQs & tips',
-                subtitle: 'Common answers',
-                onTap: onOpenReference,
+                icon: Icons.help_outline_rounded,
+                title: 'FAQs & answers',
+                subtitle: 'By topic',
+                onTap: () => Navigator.of(context).pushNamed(AppRoutes.faq),
               ),
               _QuickReferenceTile(
                 icon: Icons.checklist_rounded,

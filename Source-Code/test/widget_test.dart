@@ -443,6 +443,26 @@ void main() {
     expect(find.text('Checking Eligibility When You Already Own a Home'), findsOneWidget);
   });
 
+  testWidgets('FAQ screen organizes questions by topic and filters by search and chip', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.faq));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Frequently Asked Questions'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Eligibility'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Benefits'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Documents'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Documents'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Why should my name match across every document?'), findsOneWidget);
+    expect(find.text('How do I know if I qualify for a government scheme?'), findsNothing);
+
+    await tester.tap(find.text('Why should my name match across every document?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('spelling differences'), findsOneWidget);
+  });
+
   test('Validators normalize queries and validate HTTPS URLs', () {
     expect(Validators.normalizeQuery('  Health Card  '), 'health card');
     expect(Validators.isValidHttpsUrl('https://example.gov/scheme'), isTrue);
