@@ -10,6 +10,7 @@ import '../routes/app_routes.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/benivo_logo.dart';
+import '../widgets/category_card.dart';
 
 class _PopularTopic {
   const _PopularTopic({
@@ -43,19 +44,17 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenSaved;
   final VoidCallback onOpenReference;
 
-  static const Map<String, String> _categoryHints = {
-    'education': 'Scholarships & aid',
-    'health': 'Medical coverage',
-    'housing': 'Home assistance',
-    'identity': 'IDs & certificates',
-    'livelihood': 'Training & jobs',
-  };
-
   static const List<_PopularTopic> _popularTopics = [
     _PopularTopic(
       label: 'Merit Scholarship',
       icon: Icons.school_outlined,
       itemId: 'scheme-edu-scholarship',
+      isScheme: true,
+    ),
+    _PopularTopic(
+      label: 'Farmer Support',
+      icon: Icons.agriculture_outlined,
+      itemId: 'scheme-agri-income',
       isScheme: true,
     ),
     _PopularTopic(
@@ -77,9 +76,9 @@ class HomeScreen extends StatelessWidget {
       isScheme: false,
     ),
     _PopularTopic(
-      label: 'Housing Subsidy',
-      icon: Icons.home_work_outlined,
-      itemId: 'scheme-housing-assist',
+      label: 'Senior Pension',
+      icon: Icons.account_balance_wallet_outlined,
+      itemId: 'scheme-fin-pension',
       isScheme: true,
     ),
   ];
@@ -122,9 +121,7 @@ class HomeScreen extends StatelessWidget {
     final recentProvider = context.watch<RecentlyViewedProvider>();
     final recentItems = recentProvider.items;
 
-    final quickCategories = SeedCatalogService.categories
-        .where((c) => c.id != AppConstants.categoryAll)
-        .toList();
+    final quickCategories = SeedCatalogService.schemeCategories;
 
     return SafeArea(
       child: ListView(
@@ -301,72 +298,27 @@ class HomeScreen extends StatelessWidget {
                 style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
               TextButton.icon(
-                onPressed: () => onExploreSchemes(),
+                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.categories),
                 icon: const Text('See all'),
                 label: const Icon(Icons.chevron_right_rounded, size: 20),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: quickCategories.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              mainAxisExtent: 82,
-            ),
-            itemBuilder: (context, index) {
-              final category = quickCategories[index];
-              final hint = _categoryHints[category.id] ?? 'View guides';
-              return Card(
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => onExploreSchemes(categoryId: category.id),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: colors.primaryContainer,
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                          child: Icon(category.icon, size: 22, color: colors.primary),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                category.label,
-                                style: textTheme.titleSmall,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                hint,
-                                style: textTheme.bodySmall?.copyWith(fontSize: 12),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+          ...quickCategories.map(
+            (category) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CategoryCard(
+                category: category,
+                schemeCount: SeedCatalogService.schemesInCategory(category.id).length,
+                onTap: () => Navigator.of(context).pushNamed(
+                  AppRoutes.categorySchemes,
+                  arguments: category,
                 ),
-              );
-            },
+              ),
+            ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
 
           // 4. Popular Topics
           Text(

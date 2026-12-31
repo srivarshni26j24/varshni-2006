@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/category_item.dart';
 import '../models/scheme_model.dart';
 import '../models/service_procedure_model.dart';
 import '../screens/app_shell.dart';
+import '../screens/category_schemes_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/reference_screen.dart';
 import '../screens/saved_items_screen.dart';
+import '../screens/scheme_categories_screen.dart';
 import '../screens/scheme_detail_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/service_detail_screen.dart';
@@ -40,6 +43,22 @@ abstract final class AppRouter {
           const AppShell(),
           duration: const Duration(milliseconds: 350),
         );
+
+      case AppRoutes.categories:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const SchemeCategoriesScreen(),
+        );
+
+      case AppRoutes.categorySchemes:
+        final args = settings.arguments;
+        if (args is CategoryItem) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => CategorySchemesScreen(category: args),
+          );
+        }
+        return _missingRoute('Category details unavailable.');
 
       case AppRoutes.schemeDetail:
         final args = settings.arguments;

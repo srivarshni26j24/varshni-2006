@@ -246,6 +246,43 @@ void main() {
     expect(provider.items, isEmpty);
   });
 
+  testWidgets('Scheme Categories screen shows all 7 categories and navigates to schemes', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.categories));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Scheme Categories'), findsOneWidget);
+    final expectedCategories = [
+      'Education',
+      'Agriculture',
+      'Health Care',
+      'Employment',
+      'Women Empowerment',
+      'Housing',
+      'Financial Assistance',
+    ];
+    for (final name in expectedCategories) {
+      await tester.scrollUntilVisible(
+        find.text(name),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text(name), findsOneWidget);
+    }
+
+    // Tap Agriculture and confirm navigation to filtered schemes screen.
+    await tester.scrollUntilVisible(
+      find.text('Agriculture'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Agriculture'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 schemes available'), findsOneWidget);
+    expect(find.text('Small Farmer Income Support Guide (Sample)'), findsOneWidget);
+    expect(find.text('Crop Protection Insurance Overview (Sample)'), findsOneWidget);
+  });
+
   test('Validators normalize queries and validate HTTPS URLs', () {
     expect(Validators.normalizeQuery('  Health Card  '), 'health card');
     expect(Validators.isValidHttpsUrl('https://example.gov/scheme'), isTrue);
