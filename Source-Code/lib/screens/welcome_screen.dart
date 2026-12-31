@@ -42,7 +42,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   void _enterApp({required bool asGuest}) {
     context.read<AppSettingsProvider>().setGuestMode(asGuest);
-    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    final nextRoute = asGuest ? AppRoutes.home : AppRoutes.onboarding;
+    Navigator.of(context).pushReplacementNamed(nextRoute);
   }
 
   @override

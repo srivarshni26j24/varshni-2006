@@ -22,15 +22,18 @@ class AppSettingsProvider extends ChangeNotifier {
   AppSettingsProvider({LocalStorageService? storage})
       : _storage = storage,
         _themeMode = storage?.loadThemeMode() ?? ThemeMode.light,
-        _textScale = AppTextScale.fromFactor(storage?.loadTextScale() ?? 1.0);
+        _textScale = AppTextScale.fromFactor(storage?.loadTextScale() ?? 1.0),
+        _hasCompletedOnboarding = storage?.loadOnboardingCompleted() ?? false;
 
   final LocalStorageService? _storage;
   ThemeMode _themeMode;
   AppTextScale _textScale;
+  bool _hasCompletedOnboarding;
   bool _isGuestMode = false;
 
   ThemeMode get themeMode => _themeMode;
   AppTextScale get textScale => _textScale;
+  bool get hasCompletedOnboarding => _hasCompletedOnboarding;
   bool get isGuestMode => _isGuestMode;
 
   Future<void> setThemeMode(ThemeMode mode) async {
@@ -51,5 +54,12 @@ class AppSettingsProvider extends ChangeNotifier {
     if (_isGuestMode == value) return;
     _isGuestMode = value;
     notifyListeners();
+  }
+
+  Future<void> completeOnboarding() async {
+    if (_hasCompletedOnboarding) return;
+    _hasCompletedOnboarding = true;
+    notifyListeners();
+    await _storage?.saveOnboardingCompleted(true);
   }
 }

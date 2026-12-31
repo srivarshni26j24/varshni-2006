@@ -7,6 +7,7 @@ abstract final class AppConstants {
   // Local persistence keys (SharedPreferences)
   static const String themeModeKey = 'benivo_theme_mode';
   static const String textScaleKey = 'benivo_text_scale';
+  static const String hasCompletedOnboardingKey = 'benivo_onboarding_completed';
   static const String bookmarkedSchemeIdsKey = 'benivo_bookmarked_schemes';
   static const String bookmarkedServiceIdsKey = 'benivo_bookmarked_services';
   static const String completedStepKeysKey = 'benivo_completed_steps';

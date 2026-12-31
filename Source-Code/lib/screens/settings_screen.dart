@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/constants/app_constants.dart';
 import '../providers/app_settings_provider.dart';
+import '../routes/app_routes.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -151,6 +152,14 @@ class SettingsScreen extends StatelessWidget {
                   leading: Icon(Icons.android_rounded, color: colors.primary),
                   title: const Text('Application ID'),
                   subtitle: const Text(AppConstants.appPackageId),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: Icon(Icons.auto_awesome_outlined, color: colors.primary),
+                  title: const Text('View app walkthrough'),
+                  subtitle: const Text('Replay the 3-step BENIVO guide'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).pushNamed(AppRoutes.onboarding),
                 ),
               ],
             ),

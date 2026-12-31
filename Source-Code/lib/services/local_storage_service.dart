@@ -45,6 +45,14 @@ class LocalStorageService {
     await _prefs.setDouble(AppConstants.textScaleKey, scale);
   }
 
+  bool loadOnboardingCompleted() {
+    return _prefs.getBool(AppConstants.hasCompletedOnboardingKey) ?? false;
+  }
+
+  Future<void> saveOnboardingCompleted(bool value) async {
+    await _prefs.setBool(AppConstants.hasCompletedOnboardingKey, value);
+  }
+
   Set<String> loadStringSet(String key) {
     return (_prefs.getStringList(key) ?? const <String>[]).toSet();
   }

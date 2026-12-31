@@ -28,13 +28,48 @@ void main() {
     expect(find.text('Get Started'), findsOneWidget);
     expect(find.text('Explore as Guest'), findsOneWidget);
 
-    // Tapping Get Started opens the Home shell without the guest banner.
+    // Tapping Get Started opens the 3-step onboarding walkthrough.
     await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    // Onboarding screen 1: Scheme information
+    expect(find.text('Understand Schemes Clearly'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    // Onboarding screen 2: Procedures & examples
+    expect(find.text('Procedures & Real Examples'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    // Onboarding screen 3: Quizzes -> Continue
+    expect(find.text('Test Knowledge with Quizzes'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Schemes'), findsOneWidget);
     expect(find.textContaining('Exploring as Guest'), findsNothing);
+  });
+
+  testWidgets('Onboarding Skip jumps directly to Home', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.onboarding));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Understand Schemes Clearly'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Schemes'), findsOneWidget);
   });
 
   testWidgets('Explore as Guest enters Home with guest indicator', (tester) async {

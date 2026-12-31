@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/scheme_model.dart';
 import '../models/service_procedure_model.dart';
 import '../screens/app_shell.dart';
+import '../screens/onboarding_screen.dart';
 import '../screens/saved_items_screen.dart';
 import '../screens/scheme_detail_screen.dart';
 import '../screens/search_screen.dart';
@@ -23,6 +24,13 @@ abstract final class AppRouter {
           settings,
           const WelcomeScreen(),
           duration: const Duration(milliseconds: 450),
+        );
+
+      case AppRoutes.onboarding:
+        return _fadeRoute(
+          settings,
+          const OnboardingScreen(),
+          duration: const Duration(milliseconds: 350),
         );
 
       case AppRoutes.home:
