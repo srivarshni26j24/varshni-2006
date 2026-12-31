@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -28,6 +29,17 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
     });
   }
 
+  Future<void> _copyLink(String url) async {
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Copied link: $url'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = widget.scheme;
@@ -39,6 +51,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
     final totalSteps = scheme.applicationSteps.length;
     final completedSteps = bookmarks.completedStepCount(scheme.id, totalSteps);
     final progress = totalSteps == 0 ? 0.0 : completedSteps / totalSteps;
+    final links = scheme.resolvedOfficialLinks;
 
     return Scaffold(
       appBar: AppBar(
@@ -57,6 +70,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          // Header banner
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -72,16 +86,33 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    SeedCatalogService.categoryLabel(scheme.categoryId),
-                    style: textTheme.labelSmall?.copyWith(color: Colors.white),
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        SeedCatalogService.categoryLabel(scheme.categoryId),
+                        style: textTheme.labelSmall?.copyWith(color: Colors.white),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        scheme.applicationMode,
+                        style: textTheme.labelSmall?.copyWith(color: Colors.white),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -94,11 +125,6 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                   style: textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
                 ),
                 const SizedBox(height: 14),
-                Text(
-                  scheme.summary,
-                  style: textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
-                ),
-                const SizedBox(height: 16),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -109,13 +135,14 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                     ),
                     _HeaderFactBadge(
                       icon: Icons.format_list_numbered_rounded,
-                      label: '$totalSteps steps',
+                      label: '$totalSteps simple steps',
                     ),
                   ],
                 ),
               ],
             ),
           ),
+
           if (scheme.isSampleData) ...[
             const SizedBox(height: 12),
             Container(
@@ -130,7 +157,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Sample entry for preview — verify with official notices before applying.',
+                      'Sample guide written in plain language — confirm latest dates and rules on official notices.',
                       style: textTheme.bodySmall?.copyWith(color: colors.onPrimaryContainer),
                     ),
                   ),
@@ -139,28 +166,47 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
             ),
           ],
           const SizedBox(height: 14),
+
+          // 1. Scheme Overview
           InfoSectionCard(
-            title: 'Key benefit',
-            icon: Icons.verified_rounded,
+            title: 'Scheme overview',
+            icon: Icons.menu_book_rounded,
             child: Text(
-              scheme.benefitHighlight,
-              style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+              scheme.resolvedOverview,
+              style: textTheme.bodyLarge,
             ),
           ),
           const SizedBox(height: 14),
+
+          // 2. Purpose
           InfoSectionCard(
-            title: 'Who can apply',
-            icon: Icons.checklist_rounded,
+            title: 'Purpose',
+            icon: Icons.flag_outlined,
+            child: Text(
+              scheme.resolvedPurpose,
+              style: textTheme.bodyLarge,
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // 3. Benefits
+          InfoSectionCard(
+            title: 'Benefits',
+            icon: Icons.verified_rounded,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: scheme.eligibility
+              children: scheme.resolvedBenefits
                   .map(
                     (item) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.check_circle_outline_rounded, size: 20, color: colors.primary),
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            size: 20,
+                            color: AppColors.successGreen,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(child: Text(item, style: textTheme.bodyMedium)),
                         ],
@@ -171,21 +217,23 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
             ),
           ),
           const SizedBox(height: 14),
+
+          // 4. Eligibility
           InfoSectionCard(
-            title: 'Required documents',
-            icon: Icons.folder_copy_outlined,
+            title: 'Eligibility',
+            icon: Icons.checklist_rounded,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: scheme.requiredDocuments
+              children: scheme.eligibility
                   .map(
-                    (doc) => Padding(
+                    (item) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.description_outlined, size: 20, color: colors.primary),
+                          Icon(Icons.person_outline_rounded, size: 20, color: colors.primary),
                           const SizedBox(width: 10),
-                          Expanded(child: Text(doc, style: textTheme.bodyMedium)),
+                          Expanded(child: Text(item, style: textTheme.bodyMedium)),
                         ],
                       ),
                     ),
@@ -194,8 +242,40 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
             ),
           ),
           const SizedBox(height: 14),
+
+          // 5. Required documents
           InfoSectionCard(
-            title: 'How to apply',
+            title: 'Required documents',
+            icon: Icons.folder_copy_outlined,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Keep clear copies ready and make sure your name matches on every document.',
+                  style: textTheme.bodySmall,
+                ),
+                const SizedBox(height: 12),
+                ...scheme.requiredDocuments.map(
+                  (doc) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.description_outlined, size: 20, color: colors.primary),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(doc, style: textTheme.bodyMedium)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // 6. Application process (interactive step tracker)
+          InfoSectionCard(
+            title: 'Application process',
             icon: Icons.route_rounded,
             trailing: completedSteps > 0
                 ? TextButton(
@@ -210,7 +290,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '$completedSteps of $totalSteps steps completed',
+                      '$completedSteps of $totalSteps steps done',
                       style: textTheme.labelMedium?.copyWith(color: colors.primary),
                     ),
                     Text(
@@ -229,7 +309,12 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                     color: AppColors.successGreen,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
+                Text(
+                  'Tap each step to mark it complete as you prepare.',
+                  style: textTheme.bodySmall,
+                ),
+                const SizedBox(height: 12),
                 ...List.generate(
                   totalSteps,
                   (index) => StepTile(
@@ -242,6 +327,75 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
               ],
             ),
           ),
+
+          // 7. Official reference links
+          if (links.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            InfoSectionCard(
+              title: 'Official reference links',
+              icon: Icons.link_rounded,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Always confirm rules and submit forms only through official websites.',
+                    style: textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 12),
+                  ...links.map(
+                    (link) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: colors.outline.withValues(alpha: 0.6)),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: colors.primaryContainer,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(Icons.public_rounded, size: 18, color: colors.primary),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(link.label, style: textTheme.titleSmall),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    link.url,
+                                    style: textTheme.bodySmall?.copyWith(color: colors.primary),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  if (link.note != null && link.note!.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(link.note!, style: textTheme.bodySmall),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Copy link',
+                              onPressed: () => _copyLink(link.url),
+                              icon: Icon(Icons.copy_rounded, size: 20, color: colors.primary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -144,19 +144,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Scheme Details'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Who can apply'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Who can apply'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Required documents'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Required documents'), findsOneWidget);
+    final detailSections = [
+      'Scheme overview',
+      'Purpose',
+      'Benefits',
+      'Eligibility',
+      'Required documents',
+      'Application process',
+      'Official reference links',
+    ];
+    for (final section in detailSections) {
+      await tester.scrollUntilVisible(
+        find.text(section),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text(section), findsOneWidget);
+    }
 
     await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
     await tester.pumpAndSettle();

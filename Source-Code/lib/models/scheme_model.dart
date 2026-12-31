@@ -9,6 +9,18 @@ enum SchemeSortOption {
   final String label;
 }
 
+class OfficialLink {
+  const OfficialLink({
+    required this.label,
+    required this.url,
+    this.note,
+  });
+
+  final String label;
+  final String url;
+  final String? note;
+}
+
 class GovernmentScheme {
   const GovernmentScheme({
     required this.id,
@@ -21,6 +33,10 @@ class GovernmentScheme {
     required this.requiredDocuments,
     required this.applicationSteps,
     required this.estimatedTimeline,
+    this.overview,
+    this.purpose,
+    this.benefits = const [],
+    this.officialLinks = const [],
     this.eligibilitySummary,
     this.applicationMode = 'Online / Office',
     this.estimatedWeeks = 4,
@@ -39,6 +55,10 @@ class GovernmentScheme {
   final List<String> requiredDocuments;
   final List<String> applicationSteps;
   final String estimatedTimeline;
+  final String? overview;
+  final String? purpose;
+  final List<String> benefits;
+  final List<OfficialLink> officialLinks;
   final String? eligibilitySummary;
   final String applicationMode;
   final int estimatedWeeks;
@@ -48,4 +68,26 @@ class GovernmentScheme {
 
   String get shortEligibility =>
       eligibilitySummary ?? (eligibility.isNotEmpty ? eligibility.first : 'See eligibility details');
+
+  String get resolvedOverview => overview ?? summary;
+
+  String get resolvedPurpose =>
+      purpose ?? 'Designed to make essential public support easier and clearer to access.';
+
+  List<String> get resolvedBenefits =>
+      benefits.isNotEmpty ? benefits : [benefitHighlight];
+
+  List<OfficialLink> get resolvedOfficialLinks {
+    if (officialLinks.isNotEmpty) return officialLinks;
+    if (officialPortal.isNotEmpty) {
+      return [
+        OfficialLink(
+          label: 'Official portal',
+          url: officialPortal,
+          note: 'Check the latest rules, deadlines, and forms here.',
+        ),
+      ];
+    }
+    return const [];
+  }
 }
