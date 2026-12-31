@@ -594,6 +594,32 @@ void main() {
     expect(find.text('Learning Hub'), findsOneWidget);
   });
 
+  testWidgets('Quick Reference displays concise scheme cards with summaries, eligibility, docs, steps, and links', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.reference));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quick Reference'), findsOneWidget);
+    expect(find.text('At-a-Glance Scheme Reference'), findsOneWidget);
+    expect(find.text('Scheme reference cards (14)'), findsOneWidget);
+
+    final refScroll = find
+        .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+        .first;
+    Future<void> scrollTo(Finder target) async {
+      for (var i = 0; i < 15 && target.evaluate().isEmpty; i++) {
+        await tester.drag(refScroll, const Offset(0, -240));
+        await tester.pumpAndSettle();
+      }
+      expect(target, findsAtLeastNWidgets(1));
+    }
+
+    await scrollTo(find.text('Scheme summary'));
+    await scrollTo(find.text('Eligibility conditions'));
+    await scrollTo(find.text('Required documents'));
+    await scrollTo(find.text('Application steps'));
+    await scrollTo(find.text('Official website'));
+  });
+
   test('Validators normalize queries and validate HTTPS URLs', () {
     expect(Validators.normalizeQuery('  Health Card  '), 'health card');
     expect(Validators.isValidHttpsUrl('https://example.gov/scheme'), isTrue);
