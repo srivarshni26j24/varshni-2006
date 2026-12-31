@@ -3,6 +3,7 @@ import 'package:benivo/providers/app_settings_provider.dart';
 import 'package:benivo/providers/bookmark_provider.dart';
 import 'package:benivo/providers/recently_viewed_provider.dart';
 import 'package:benivo/routes/app_routes.dart';
+import 'package:benivo/services/quiz_data_service.dart';
 import 'package:benivo/services/seed_catalog_service.dart';
 import 'package:benivo/utils/validators.dart';
 import 'package:benivo/widgets/benivo_logo.dart';
@@ -499,6 +500,57 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('1 of 5 topics completed'), findsOneWidget);
+  });
+
+  testWidgets('Interactive Quiz shows 4 options, explanations, and automatic score', (tester) async {
+    final topic = QuizDataService.topics.first;
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.home));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Knowledge Quiz'), findsOneWidget);
+
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(topic.title));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Question 1 of 4'), findsOneWidget);
+    expect(find.text('Score: 0 / 4'), findsOneWidget);
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('C'), findsOneWidget);
+    expect(find.text('D'), findsOneWidget);
+
+    // Answer all 4 questions using their correct answers
+    for (var i = 0; i < topic.questions.length; i++) {
+      final q = topic.questions[i];
+      final qScroll = find.byType(Scrollable).last;
+      final optionFinder = find.text(q.options[q.correctIndex]);
+      for (var step = 0; step < 5 && optionFinder.evaluate().isEmpty; step++) {
+        await tester.drag(qScroll, const Offset(0, -180));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(optionFinder);
+      await tester.pumpAndSettle();
+
+      final answerFinder = find.text('Correct answer!');
+      for (var step = 0; step < 5 && answerFinder.evaluate().isEmpty; step++) {
+        await tester.drag(qScroll, const Offset(0, -180));
+        await tester.pumpAndSettle();
+      }
+      expect(answerFinder, findsOneWidget);
+      expect(find.text(q.explanation), findsOneWidget);
+      expect(find.text('Score: ${i + 1} / 4'), findsOneWidget);
+
+      await tester.tap(find.text(i == topic.questions.length - 1 ? 'See Results' : 'Next Question'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Quiz Complete!'), findsOneWidget);
+    expect(find.text('4 / 4'), findsOneWidget);
+    expect(find.text('100% Score'), findsOneWidget);
   });
 
   test('Validators normalize queries and validate HTTPS URLs', () {

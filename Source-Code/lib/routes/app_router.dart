@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/category_item.dart';
 import '../models/learning_module.dart';
+import '../models/quiz_models.dart';
 import '../models/scheme_model.dart';
 import '../models/service_procedure_model.dart';
 import '../screens/app_shell.dart';
@@ -14,6 +15,7 @@ import '../screens/learning_detail_screen.dart';
 import '../screens/learning_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/practical_examples_screen.dart';
+import '../screens/quiz_session_screen.dart';
 import '../screens/reference_screen.dart';
 import '../screens/saved_items_screen.dart';
 import '../screens/scheme_categories_screen.dart';
@@ -166,6 +168,16 @@ abstract final class AppRouter {
           );
         }
         return _missingRoute('Learning topic unavailable.');
+
+      case AppRoutes.quizSession:
+        final args = settings.arguments;
+        if (args is QuizTopic) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => QuizSessionScreen(topic: args),
+          );
+        }
+        return _missingRoute('Quiz unavailable.');
 
       case AppRoutes.settings:
         return MaterialPageRoute<void>(

@@ -15,6 +15,7 @@ abstract final class AppRoutes {
   static const String faq = '/faq';
   static const String learning = '/learn';
   static const String learningDetail = '/learn/detail';
+  static const String quizSession = '/quiz/session';
   static const String search = '/search';
   static const String savedItems = '/saved';
   static const String reference = '/reference';
