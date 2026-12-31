@@ -278,9 +278,42 @@ void main() {
     await tester.tap(find.text('Agriculture'));
     await tester.pumpAndSettle();
 
-    expect(find.text('2 schemes available'), findsOneWidget);
+    expect(find.text('2 schemes found'), findsOneWidget);
     expect(find.text('Small Farmer Income Support Guide (Sample)'), findsOneWidget);
+    expect(find.textContaining('Benefit:', findRichText: true), findsAtLeastNWidgets(1));
+    expect(find.textContaining('Eligibility:', findRichText: true), findsAtLeastNWidgets(1));
+
+    await tester.scrollUntilVisible(
+      find.text('Crop Protection Insurance Overview (Sample)'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Crop Protection Insurance Overview (Sample)'), findsOneWidget);
+
+    // Scroll back up to filter chips & sort controls
+    final onlineChip = find.widgetWithText(FilterChip, 'Online');
+    await tester.scrollUntilVisible(
+      onlineChip,
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(onlineChip);
+    await tester.pumpAndSettle();
+    expect(find.text('1 scheme found'), findsOneWidget);
+    expect(find.text('Crop Protection Insurance Overview (Sample)'), findsOneWidget);
+    expect(find.text('Small Farmer Income Support Guide (Sample)'), findsNothing);
+
+    // Reset restores both schemes
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 schemes found'), findsOneWidget);
+
+    // Sort by Name (A–Z)
+    await tester.tap(find.text('Recommended'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Name (A–Z)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Name (A–Z)'), findsOneWidget);
   });
 
   test('Validators normalize queries and validate HTTPS URLs', () {

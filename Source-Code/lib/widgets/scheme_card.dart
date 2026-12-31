@@ -59,16 +59,21 @@ class SchemeCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: colors.primaryContainer.withValues(alpha: 0.75),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            SeedCatalogService.categoryLabel(scheme.categoryId),
-                            style: textTheme.labelSmall?.copyWith(color: colors.onPrimaryContainer),
-                          ),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            _CardBadge(
+                              label: SeedCatalogService.categoryLabel(scheme.categoryId),
+                              background: colors.primaryContainer.withValues(alpha: 0.8),
+                              foreground: colors.onPrimaryContainer,
+                            ),
+                            _CardBadge(
+                              label: scheme.applicationMode,
+                              background: colors.surfaceContainerHighest,
+                              foreground: colors.onSurfaceVariant,
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -100,33 +105,118 @@ class SchemeCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest.withValues(alpha: 0.65),
-                  borderRadius: BorderRadius.circular(12),
+                  color: colors.surfaceContainerHighest.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.verified_rounded, size: 18, color: colors.primary),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        scheme.benefitHighlight,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: colors.onSurface,
-                          fontWeight: FontWeight.w700,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.verified_rounded, size: 18, color: colors.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: RichText(
+                            text: TextSpan(
+                              style: textTheme.bodySmall?.copyWith(color: colors.onSurface),
+                              children: [
+                                const TextSpan(
+                                  text: 'Benefit: ',
+                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                                TextSpan(text: scheme.benefitHighlight),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                    Icon(Icons.arrow_forward_rounded, size: 18, color: colors.primary),
+                    const SizedBox(height: 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.checklist_rounded, size: 18, color: colors.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: RichText(
+                            text: TextSpan(
+                              style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                              children: [
+                                TextSpan(
+                                  text: 'Eligibility: ',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    color: colors.onSurface,
+                                  ),
+                                ),
+                                TextSpan(text: scheme.shortEligibility),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(Icons.schedule_rounded, size: 16, color: colors.onSurfaceVariant),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      '${scheme.estimatedTimeline} • ${scheme.applicationSteps.length} steps',
+                      style: textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Text(
+                    'View details',
+                    style: textTheme.labelSmall?.copyWith(color: colors.primary),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(Icons.arrow_forward_rounded, size: 16, color: colors.primary),
+                ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CardBadge extends StatelessWidget {
+  const _CardBadge({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String label;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: foreground,
+              fontSize: 11,
+            ),
       ),
     );
   }
