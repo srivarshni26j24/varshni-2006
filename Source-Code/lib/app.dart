@@ -10,9 +10,14 @@ import 'services/local_storage_service.dart';
 import 'theme/app_theme.dart';
 
 class BenivoApp extends StatelessWidget {
-  const BenivoApp({super.key, this.storage});
+  const BenivoApp({
+    super.key,
+    this.storage,
+    this.initialRoute = AppRoutes.splash,
+  });
 
   final LocalStorageService? storage;
+  final String initialRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +34,7 @@ class BenivoApp extends StatelessWidget {
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
             themeMode: settings.themeMode,
-            initialRoute: AppRoutes.home,
+            initialRoute: initialRoute,
             onGenerateRoute: AppRouter.onGenerateRoute,
             builder: (context, child) {
               final mediaQuery = MediaQuery.of(context);

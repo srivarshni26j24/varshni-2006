@@ -1,13 +1,41 @@
 import 'package:benivo/app.dart';
 import 'package:benivo/providers/app_settings_provider.dart';
 import 'package:benivo/providers/bookmark_provider.dart';
+import 'package:benivo/routes/app_routes.dart';
 import 'package:benivo/utils/validators.dart';
+import 'package:benivo/widgets/benivo_logo.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('BENIVO opens in blue-and-white light theme and navigates smoothly', (tester) async {
+  testWidgets('Splash screen displays brand and auto-navigates to Welcome then Home', (tester) async {
     await tester.pumpWidget(const BenivoApp());
+
+    // Initial splash frame shows logo, brand name, tagline, and loading bar.
+    expect(find.byType(BenivoLogo), findsOneWidget);
+    expect(find.text('BENIVO'), findsOneWidget);
+    expect(find.text('Government services made simple'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+    // Advance past the splash timer and transition.
+    await tester.pump(const Duration(milliseconds: 2700));
+    await tester.pumpAndSettle();
+
+    // Arrives automatically at Welcome screen.
+    expect(find.text('Welcome to BENIVO'), findsOneWidget);
+    expect(find.text('Government services made simple'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+
+    // Tapping Get Started opens the Home shell.
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Schemes'), findsOneWidget);
+  });
+
+  testWidgets('BENIVO opens in blue-and-white light theme and navigates smoothly', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.home));
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.light);
@@ -32,7 +60,7 @@ void main() {
   });
 
   testWidgets('Scheme detail navigation, progress, and bookmark toggle work', (tester) async {
-    await tester.pumpWidget(const BenivoApp());
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.home));
 
     await tester.tap(find.text('Schemes'));
     await tester.pumpAndSettle();
@@ -61,7 +89,7 @@ void main() {
   });
 
   testWidgets('Settings screen toggles theme mode and text size', (tester) async {
-    await tester.pumpWidget(const BenivoApp());
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.home));
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();

@@ -6,6 +6,7 @@ import '../providers/bookmark_provider.dart';
 import '../routes/app_routes.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/benivo_logo.dart';
 import '../widgets/scheme_card.dart';
 import '../widgets/service_card.dart';
 
@@ -49,25 +50,7 @@ class HomeScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: isDark
-                        ? [colors.primary, colors.secondary]
-                        : [AppColors.primaryBlue, AppColors.accentSky],
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  Icons.account_balance_rounded,
-                  color: isDark ? colors.onPrimary : Colors.white,
-                  size: 24,
-                ),
-              ),
+              const BenivoLogo(size: 46),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

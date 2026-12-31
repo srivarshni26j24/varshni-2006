@@ -8,15 +8,28 @@ import '../screens/scheme_detail_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/service_detail_screen.dart';
 import '../screens/settings_screen.dart';
+import '../screens/splash_screen.dart';
+import '../screens/welcome_screen.dart';
 import 'app_routes.dart';
 
 abstract final class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case AppRoutes.splash:
+        return _fadeRoute(settings, const SplashScreen());
+
+      case AppRoutes.welcome:
+        return _fadeRoute(
+          settings,
+          const WelcomeScreen(),
+          duration: const Duration(milliseconds: 450),
+        );
+
       case AppRoutes.home:
-        return MaterialPageRoute<void>(
-          settings: settings,
-          builder: (_) => const AppShell(),
+        return _fadeRoute(
+          settings,
+          const AppShell(),
+          duration: const Duration(milliseconds: 350),
         );
 
       case AppRoutes.schemeDetail:
@@ -60,6 +73,25 @@ abstract final class AppRouter {
       default:
         return _missingRoute('Route "${settings.name}" not found.');
     }
+  }
+
+  static Route<void> _fadeRoute(
+    RouteSettings settings,
+    Widget page, {
+    Duration duration = const Duration(milliseconds: 300),
+  }) {
+    return PageRouteBuilder<void>(
+      settings: settings,
+      transitionDuration: duration,
+      reverseTransitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (_, _, _) => page,
+      transitionsBuilder: (_, animation, _, child) {
+        return FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          child: child,
+        );
+      },
+    );
   }
 
   static Route<void> _missingRoute(String message) {
