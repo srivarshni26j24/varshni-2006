@@ -15,6 +15,7 @@ import '../screens/search_screen.dart';
 import '../screens/service_detail_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/splash_screen.dart';
+import '../screens/step_guidance_screen.dart';
 import '../screens/welcome_screen.dart';
 import 'app_routes.dart';
 
@@ -103,6 +104,15 @@ abstract final class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const EligibilityGuideScreen(),
+        );
+
+      case AppRoutes.guidance:
+        final args = settings.arguments;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => StepGuidanceScreen(
+            initialServiceId: args is String ? args : null,
+          ),
         );
 
       case AppRoutes.settings:

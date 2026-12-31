@@ -119,6 +119,27 @@ class ExploreScreen extends StatelessWidget {
             ),
           ] else ...[
             Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  leading: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(Icons.route_rounded, color: colors.primary),
+                  ),
+                  title: Text('5-step application guide', style: textTheme.titleSmall),
+                  subtitle: const Text('Track every stage from start to approval'),
+                  trailing: Icon(Icons.chevron_right_rounded, color: colors.primary),
+                  onTap: () => Navigator.of(context).pushNamed(AppRoutes.guidance),
+                ),
+              ),
+            ),
+            Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
                 'Filter procedures by how you apply.',

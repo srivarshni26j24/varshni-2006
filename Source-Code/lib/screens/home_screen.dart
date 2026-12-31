@@ -441,6 +441,27 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 24),
 
           // 6. Quick Reference Section
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.route_rounded, color: colors.primary),
+              ),
+              title: Text('Step-by-step guidance', style: textTheme.titleSmall),
+              subtitle: const Text('Track all 5 stages from scheme to submission'),
+              trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.guidance),
+            ),
+          ),
+          const SizedBox(height: 20),
+
           Text(
             'Quick reference',
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),

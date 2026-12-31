@@ -89,6 +89,7 @@ void main() {
 
   testWidgets('Home dashboard displays required sections and bottom navigation works', (tester) async {
     await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.home));
+    await tester.pumpAndSettle();
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.light);
@@ -98,26 +99,23 @@ void main() {
     expect(find.text('Search schemes, topics, or procedures...'), findsOneWidget);
     expect(find.text('Scheme categories'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Popular topics'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Popular topics'), findsOneWidget);
+    final homeScroll = find
+        .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+        .first;
 
-    await tester.scrollUntilVisible(
-      find.text('Recently viewed'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Recently viewed'), findsOneWidget);
+    // Scroll through the dashboard until each required section is visible.
+    Future<void> scrollTo(Finder target) async {
+      for (var i = 0; i < 20 && target.evaluate().isEmpty; i++) {
+        await tester.drag(homeScroll, const Offset(0, -250));
+        await tester.pumpAndSettle();
+      }
+      expect(target, findsOneWidget);
+    }
 
-    await tester.scrollUntilVisible(
-      find.text('Quick reference'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Quick reference'), findsOneWidget);
+    await scrollTo(find.text('Popular topics'));
+    await scrollTo(find.text('Recently viewed'));
+    await scrollTo(find.text('Step-by-step guidance'));
+    await scrollTo(find.text('Quick reference'));
 
     // Bottom navigation tabs: Home, Explore, Quiz, Profile
     await tester.tap(find.text('Explore'));
@@ -344,6 +342,28 @@ void main() {
       );
       expect(find.text(label), findsAtLeastNWidgets(1));
     }
+  });
+
+  testWidgets('Step-by-Step Guide shows numbered stages and updates progress', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.guidance));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step-by-Step Guide'), findsOneWidget);
+    expect(find.text('Complete Application Journey'), findsOneWidget);
+    expect(find.text('0 of 5 steps completed'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('STEP 1'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Mark step done').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 5 steps completed'), findsOneWidget);
+    expect(find.text('20%'), findsOneWidget);
+
+    // Switch to a specific service procedure guide
+    await tester.tap(find.text('Address Update Procedure'));
+    await tester.pumpAndSettle();
+    expect(find.text('Address Update Procedure (Sample)'), findsNWidgets(2));
   });
 
   test('Validators normalize queries and validate HTTPS URLs', () {

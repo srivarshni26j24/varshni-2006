@@ -33,3 +33,12 @@ git_v[BACKSPACE]commit_-m_[RSHIFT]'prompt_8_-_c[BACKSPACE]scheme_listing[RSHIFT]
 git_push
 prompt_10_+[BACKSPACE]-_eligibility_information[RSHIFT]
 develop_an_eligin[BACKSPACE]bility_information_section_that_explains_age_requirementments,income,[BACKSPACE]_criteria,_occupation.[BACKSPACE],_location_and_other_conditions_for_dii[BACKSPACE]fficult[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]erent_schemes.use_simple_examples_to_help_users_uns[BACKSPACE]derstand_who_may_qualify.git_add_.
+git_commit_-m_[RSHIFT]'prompt_9_-_scheme_deetails[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]tails[RSHIFT]'
+git_push
+pa[BACKSPACE]hase_3_-_understanding_procedures_[RSHIFT]
+prompt_11_0[BACKSPACE]0[BACKSPACE]-_step_by_step_guidance_[RSHIFT]
+create_a_step_y_ste[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]by_step_government_service_guidance_fear[BACKSPACE]ture._explain_the_complete_process_form_undersy[BACKSPACE]tnding[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]anding_the_cheme[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]scheme_to_prepari[BACKSPACE][BACKSPACE][BACKSPACE]r[BACKSPACE]aring_documents_snd[BACKSPACE][BACKSPACE][BACKSPACE]sn[BACKSPACE][BACKSPACE]and_submitting_s[BACKSPACE]an_apl[BACKSPACE]plication,[BACKSPACE].use_numbered_steps_ns[BACKSPACE][BACKSPACE]snd_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]nd[BACKSPACE][BACKSPACE]and_progress_ini[BACKSPACE]dicatorsf[BACKSPACE]git_add_.
+git_commo[BACKSPACE]it_-m_[RSHIFT]'prompt_10_-_eligibility_information[RSHIFT]'
+git_push
+prompt_7_-_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]12_-_docu,[BACKSPACE]menr[BACKSPACE]t_information[RSHIFT]
+create_a_required_documnets[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]ents_section_for_each_government_scheme.explain_why_each_document
