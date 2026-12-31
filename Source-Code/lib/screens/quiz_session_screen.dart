@@ -129,9 +129,30 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
-                  child: Text(
-                    question.question,
-                    style: textTheme.titleLarge?.copyWith(height: 1.35),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          question.difficulty.label.toUpperCase(),
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colors.primary,
+                            fontSize: 11,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        question.question,
+                        style: textTheme.titleLarge?.copyWith(height: 1.35),
+                      ),
+                    ],
                   ),
                 ),
               ),

@@ -23,4 +23,29 @@ class QuizQuestion {
 
   final String id;
   final String question;
- 
+  final List<String> options;
+  final int correctIndex;
+  final String explanation;
+  final QuizDifficulty difficulty;
+}
+
+class QuizTopic {
+  const QuizTopic({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.questions,
+  });
+
+  final String id;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final List<QuizQuestion> questions;
+
+  List<QuizQuestion> questionsForDifficulty(QuizDifficulty? difficulty) {
+    if (difficulty == null) return questions;
+    return questions.where((q) => q.difficulty == difficulty).toList();
+  }
+}

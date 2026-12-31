@@ -18,4 +18,12 @@ crete[BACKSPACE][BACKSPACE]ate_an_interactive_muli[BACKSPACE]tiple___x[BACKSPACE
 git_commit_-m_[RSHIFT]'promot_[BACKSPACE][BACKSPACE][BACKSPACE]pt_-_16[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]16_-_learning_section[RSHIFT]'
 git_pr[BACKSPACE]ush
 prompt_18_-_quix[BACKSPACE]z_levels_[RSHIFT]
-cretwe[BACKSPACE][BACKSPACE][BACKSPACE]ate_beginner,_intermediate_and_advanced_quiz_levels.organize_questions_according_to_difficulty_and_governmnet[BACKSPACE][BACKSPACE][BACKSPACE]ent_services[BACKSPACE]_topics._allow_users_to_se[BACKSPACE]le[BACKSPACE][BACKSPACE]elect_a_topic_before_starting_a_quiz
+cretwe[BACKSPACE][BACKSPACE][BACKSPACE]ate_beginner,_intermediate_and_advanced_quiz_levels.organize_questions_according_to_difficulty_and_governmnet[BACKSPACE][BACKSPACE][BACKSPACE]ent_services[BACKSPACE]_topics._allow_users_to_se[BACKSPACE]le[BACKSPACE][BACKSPACE]elect_a_topic_before_starting_a_quizgit__add_.
+
+[RCONTROL][RCONTROL][RCONTROL][RCONTROL]
+git_commit_-m_[RSHIFT]'propt[BACKSPACE][BACKSPACE]mo[BACKSPACE]pt_17_-_interative_quiz[RSHIFT]'
+git_push
+prompt_19_-_quiz_results[RSHIFT]
+
+promt[BACKSPACE]py[BACKSPACE]t_19_-_quiz_results[RSHIFT]
+create_a_quiz_resuk[BACKSPACE]lts_page_displaying_total_questions,correct_ansers[BACKSPACE][BACKSPACE][BACKSPACE]wers,_incorrect_ansers[BACKSPACE][BACKSPACE][BACKSPACE]wers,_percentage_a[BACKSPACE]score_and_explanations._add_retal[BACKSPACE]ke_quiz_and_back_to_lera[BACKSPACE][BACKSPACE]arning_buttonsgi[BACKSPACE][BACKSPACE]

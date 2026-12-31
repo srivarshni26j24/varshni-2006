@@ -1,4 +1,5 @@
 import 'package:benivo/app.dart';
+import 'package:benivo/models/quiz_models.dart';
 import 'package:benivo/providers/app_settings_provider.dart';
 import 'package:benivo/providers/bookmark_provider.dart';
 import 'package:benivo/providers/recently_viewed_provider.dart';
@@ -502,30 +503,49 @@ void main() {
     expect(find.text('1 of 5 topics completed'), findsOneWidget);
   });
 
-  testWidgets('Interactive Quiz shows 4 options, explanations, and automatic score', (tester) async {
+  testWidgets('Interactive Quiz supports Beginner/Intermediate/Advanced levels and topic selection', (tester) async {
     final topic = QuizDataService.topics.first;
+    final beginnerQuestions = topic.questionsForDifficulty(QuizDifficulty.beginner);
+
     await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.home));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
     expect(find.text('Knowledge Quiz'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Beginner'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Intermediate'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Advanced'), findsOneWidget);
 
-    await tester.drag(find.byType(Scrollable).last, const Offset(0, -250));
+    // Select Beginner level and Government Schemes Basics topic
+    final quizScroll = find.byType(Scrollable).last;
+    await tester.drag(quizScroll, const Offset(0, -180));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'Beginner'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(quizScroll, const Offset(0, -240));
     await tester.pumpAndSettle();
     await tester.tap(find.text(topic.title));
     await tester.pumpAndSettle();
 
-    expect(find.text('Question 1 of 4'), findsOneWidget);
-    expect(find.text('Score: 0 / 4'), findsOneWidget);
+    // Scroll back up to tap Start Quiz (2 Questions)
+    await tester.drag(quizScroll, const Offset(0, 420));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start Quiz (${beginnerQuestions.length} Questions)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Question 1 of 2'), findsOneWidget);
+    expect(find.text('BEGINNER'), findsOneWidget);
+    expect(find.text('Score: 0 / 2'), findsOneWidget);
     expect(find.text('A'), findsOneWidget);
     expect(find.text('B'), findsOneWidget);
     expect(find.text('C'), findsOneWidget);
     expect(find.text('D'), findsOneWidget);
 
-    // Answer all 4 questions using their correct answers
-    for (var i = 0; i < topic.questions.length; i++) {
-      final q = topic.questions[i];
+    // Answer both Beginner questions correctly
+    for (var i = 0; i < beginnerQuestions.length; i++) {
+      final q = beginnerQuestions[i];
       final qScroll = find.byType(Scrollable).last;
       final optionFinder = find.text(q.options[q.correctIndex]);
       for (var step = 0; step < 5 && optionFinder.evaluate().isEmpty; step++) {
@@ -542,14 +562,16 @@ void main() {
       }
       expect(answerFinder, findsOneWidget);
       expect(find.text(q.explanation), findsOneWidget);
-      expect(find.text('Score: ${i + 1} / 4'), findsOneWidget);
+      expect(find.text('Score: ${i + 1} / 2'), findsOneWidget);
 
-      await tester.tap(find.text(i == topic.questions.length - 1 ? 'See Results' : 'Next Question'));
+      await tester.tap(
+        find.text(i == beginnerQuestions.length - 1 ? 'See Results' : 'Next Question'),
+      );
       await tester.pumpAndSettle();
     }
 
     expect(find.text('Quiz Complete!'), findsOneWidget);
-    expect(find.text('4 / 4'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
     expect(find.text('100% Score'), findsOneWidget);
   });
 
