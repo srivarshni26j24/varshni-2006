@@ -251,6 +251,8 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                 padding: const EdgeInsets.only(bottom: 14),
                 child: _QuickReferenceSchemeCard(
                   scheme: scheme,
+                  isSaved: bookmarks.isSchemeSaved(scheme.id),
+                  onToggleSave: () => bookmarks.toggleScheme(scheme.id),
                   onCopyLink: _copyLink,
                   onOpenDetails: () => Navigator.of(context).pushNamed(
                     AppRoutes.schemeDetail,
@@ -290,11 +292,15 @@ class _ShortcutChip extends StatelessWidget {
 class _QuickReferenceSchemeCard extends StatelessWidget {
   const _QuickReferenceSchemeCard({
     required this.scheme,
+    required this.isSaved,
+    required this.onToggleSave,
     required this.onCopyLink,
     required this.onOpenDetails,
   });
 
   final GovernmentScheme scheme;
+  final bool isSaved;
+  final VoidCallback onToggleSave;
   final ValueChanged<String> onCopyLink;
   final VoidCallback onOpenDetails;
 
@@ -342,6 +348,14 @@ class _QuickReferenceSchemeCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(scheme.department, style: textTheme.bodySmall),
                     ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: isSaved ? 'Remove bookmark' : 'Save scheme',
+                  onPressed: onToggleSave,
+                  icon: Icon(
+                    isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    color: isSaved ? colors.primary : colors.onSurfaceVariant,
                   ),
                 ),
                 TextButton(

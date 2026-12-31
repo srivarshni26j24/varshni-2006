@@ -209,15 +209,55 @@ void main() {
     expect(provider.textScale, AppTextScale.large);
   });
 
+  testWidgets('Bookmarks save favourite schemes, learning guides, and reference materials', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.home));
+    await tester.pumpAndSettle();
+
+    // 1. Scroll to Learning hub and save a learning guide
+    final homeScroll = find
+        .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+        .first;
+    final learningLink = find.text('Learning hub');
+    for (var i = 0; i < 15 && learningLink.evaluate().isEmpty; i++) {
+      await tester.drag(homeScroll, const Offset(0, -250));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(learningLink);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Save learning guide').first);
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // 2. Scroll back to top and open Saved Items
+    for (var i = 0; i < 15 && find.byIcon(Icons.bookmarks_outlined).evaluate().isEmpty; i++) {
+      await tester.drag(homeScroll, const Offset(0, 250));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byIcon(Icons.bookmarks_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved Learning Guides (1)'), findsOneWidget);
+    expect(find.text('How Government Schemes Work'), findsOneWidget);
+
+    // Filter to Guides
+    await tester.tap(find.widgetWithText(FilterChip, 'Guides'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved Learning Guides (1)'), findsOneWidget);
+  });
+
   test('BookmarkProvider toggles saved items, step counts, and reset', () async {
     final provider = BookmarkProvider();
     expect(provider.totalSavedCount, 0);
 
     await provider.toggleScheme('scheme-1');
     await provider.toggleService('service-1');
+    await provider.toggleLearning('learn-1');
+    await provider.toggleFaq('faq-1');
     expect(provider.isSchemeSaved('scheme-1'), isTrue);
     expect(provider.isServiceSaved('service-1'), isTrue);
-    expect(provider.totalSavedCount, 2);
+    expect(provider.isLearningSaved('learn-1'), isTrue);
+    expect(provider.isFaqSaved('faq-1'), isTrue);
+    expect(provider.totalSavedCount, 4);
 
     await provider.toggleStep('scheme-1', 0);
     await provider.toggleStep('scheme-1', 2);
@@ -228,8 +268,10 @@ void main() {
     expect(provider.completedStepCount('scheme-1', 4), 0);
 
     await provider.toggleScheme('scheme-1');
+    await provider.toggleFaq('faq-1');
     expect(provider.isSchemeSaved('scheme-1'), isFalse);
-    expect(provider.totalSavedCount, 1);
+    expect(provider.isFaqSaved('faq-1'), isFalse);
+    expect(provider.totalSavedCount, 2);
   });
 
   test('RecentlyViewedProvider records, deduplicates, and clears items', () async {

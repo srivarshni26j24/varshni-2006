@@ -198,7 +198,21 @@ class LearningScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Icon(Icons.chevron_right_rounded, color: colors.primary, size: 26),
+                        IconButton(
+                          tooltip: bookmarks.isLearningSaved(topic.id)
+                              ? 'Remove guide bookmark'
+                              : 'Save learning guide',
+                          onPressed: () => bookmarks.toggleLearning(topic.id),
+                          icon: Icon(
+                            bookmarks.isLearningSaved(topic.id)
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            color: bookmarks.isLearningSaved(topic.id)
+                                ? colors.primary
+                                : colors.onSurfaceVariant,
+                          ),
+                        ),
+                        Icon(Icons.chevron_right_rounded, color: colors.primary, size: 24),
                       ],
                     ),
                   ),

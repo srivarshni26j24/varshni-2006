@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../models/faq_item.dart';
+import '../providers/bookmark_provider.dart';
 import '../services/faq_data_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/empty_state_view.dart';
@@ -223,6 +225,8 @@ class _FaqTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final bookmarks = context.watch<BookmarkProvider>();
+    final isSaved = bookmarks.isFaqSaved(faq.id);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -245,6 +249,18 @@ class _FaqTile extends StatelessWidget {
               child: Text(
                 faq.answer,
                 style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => bookmarks.toggleFaq(faq.id),
+                icon: Icon(
+                  isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                  size: 18,
+                ),
+                label: Text(isSaved ? 'Saved to reference' : 'Save reference'),
               ),
             ),
           ],

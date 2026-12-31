@@ -10,6 +10,8 @@ abstract final class AppConstants {
   static const String hasCompletedOnboardingKey = 'benivo_onboarding_completed';
   static const String bookmarkedSchemeIdsKey = 'benivo_bookmarked_schemes';
   static const String bookmarkedServiceIdsKey = 'benivo_bookmarked_services';
+  static const String bookmarkedLearningIdsKey = 'benivo_bookmarked_learning';
+  static const String bookmarkedFaqIdsKey = 'benivo_bookmarked_faqs';
   static const String completedStepKeysKey = 'benivo_completed_steps';
   static const String recentlyViewedKey = 'benivo_recently_viewed';
 

@@ -24,9 +24,22 @@ class LearningDetailScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bookmarks = context.watch<BookmarkProvider>();
     final isDone = bookmarks.isStepCompleted(LearningDataService.trackerKey, topicIndex);
+    final isSaved = bookmarks.isLearningSaved(topic.id);
 
     return Scaffold(
-      appBar: AppBar(title: Text(topic.badge)),
+      appBar: AppBar(
+        title: Text(topic.badge),
+        actions: [
+          IconButton(
+            tooltip: isSaved ? 'Remove guide bookmark' : 'Save learning guide',
+            onPressed: () => bookmarks.toggleLearning(topic.id),
+            icon: Icon(
+              isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+              color: isSaved ? colors.primary : null,
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
