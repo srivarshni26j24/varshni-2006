@@ -15,6 +15,7 @@ import '../screens/learning_detail_screen.dart';
 import '../screens/learning_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/practical_examples_screen.dart';
+import '../screens/quiz_results_screen.dart';
 import '../screens/quiz_session_screen.dart';
 import '../screens/reference_screen.dart';
 import '../screens/saved_items_screen.dart';
@@ -178,6 +179,19 @@ abstract final class AppRouter {
           );
         }
         return _missingRoute('Quiz unavailable.');
+
+      case AppRoutes.quizResults:
+        final args = settings.arguments;
+        if (args is QuizResultsArgs) {
+          return MaterialPageRoute<String>(
+            settings: settings,
+            builder: (_) => QuizResultsScreen(
+              topic: args.topic,
+              selectedAnswers: args.selectedAnswers,
+            ),
+          );
+        }
+        return _missingRoute('Quiz results unavailable.');
 
       case AppRoutes.settings:
         return MaterialPageRoute<void>(

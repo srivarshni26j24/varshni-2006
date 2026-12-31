@@ -570,9 +570,28 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('Quiz Complete!'), findsOneWidget);
-    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.text('Quiz Results'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
     expect(find.text('100% Score'), findsOneWidget);
+    expect(find.text('Total Questions'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
+    expect(find.text('Incorrect'), findsOneWidget);
+    expect(find.text('Retake Quiz'), findsOneWidget);
+    expect(find.text('Back to Learning'), findsOneWidget);
+
+    // Verify question-by-question explanations appear on the results page
+    final resultsScroll = find.byType(Scrollable).last;
+    await tester.drag(resultsScroll, const Offset(0, -320));
+    await tester.pumpAndSettle();
+    expect(find.text('Review & explanations'), findsOneWidget);
+    expect(find.textContaining('Explanation:'), findsAtLeastNWidgets(1));
+
+    // Tap Back to Learning and confirm navigation to Learning Hub
+    await tester.drag(resultsScroll, const Offset(0, 320));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Back to Learning'));
+    await tester.pumpAndSettle();
+    expect(find.text('Learning Hub'), findsOneWidget);
   });
 
   test('Validators normalize queries and validate HTTPS URLs', () {
