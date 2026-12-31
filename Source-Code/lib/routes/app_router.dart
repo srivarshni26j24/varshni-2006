@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/category_item.dart';
+import '../models/learning_module.dart';
 import '../models/scheme_model.dart';
 import '../models/service_procedure_model.dart';
 import '../screens/app_shell.dart';
@@ -9,6 +10,8 @@ import '../screens/category_schemes_screen.dart';
 import '../screens/documents_guide_screen.dart';
 import '../screens/eligibility_guide_screen.dart';
 import '../screens/faq_screen.dart';
+import '../screens/learning_detail_screen.dart';
+import '../screens/learning_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/practical_examples_screen.dart';
 import '../screens/reference_screen.dart';
@@ -142,6 +145,27 @@ abstract final class AppRouter {
           settings: settings,
           builder: (_) => const FaqScreen(),
         );
+
+      case AppRoutes.learning:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const LearningScreen(),
+        );
+
+      case AppRoutes.learningDetail:
+        final args = settings.arguments;
+        if (args is Map<String, dynamic> &&
+            args['topic'] is LearningTopic &&
+            args['index'] is int) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => LearningDetailScreen(
+              topic: args['topic'] as LearningTopic,
+              topicIndex: args['index'] as int,
+            ),
+          );
+        }
+        return _missingRoute('Learning topic unavailable.');
 
       case AppRoutes.settings:
         return MaterialPageRoute<void>(

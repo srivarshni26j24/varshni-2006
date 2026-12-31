@@ -463,6 +463,44 @@ void main() {
     expect(find.textContaining('spelling differences'), findsOneWidget);
   });
 
+  testWidgets('Learning Hub displays topics, detail sections, and completion tracking', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.learning));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning Hub'), findsOneWidget);
+    expect(find.text('0 of 5 topics completed'), findsOneWidget);
+    expect(find.text('How Government Schemes Work'), findsOneWidget);
+
+    await tester.tap(find.text('How Government Schemes Work'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Topic explanation'), findsOneWidget);
+    expect(find.text('Practical example'), findsOneWidget);
+
+    final detailScroll = find
+        .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+        .first;
+    Future<void> scrollTo(Finder target) async {
+      for (var i = 0; i < 15 && target.evaluate().isEmpty; i++) {
+        await tester.drag(detailScroll, const Offset(0, -240));
+        await tester.pumpAndSettle();
+      }
+      expect(target, findsOneWidget);
+    }
+
+    await scrollTo(find.text('Important points to remember'));
+    await scrollTo(find.text('Quick reference material'));
+    await scrollTo(find.text('Mark Topic as Completed'));
+
+    await tester.tap(find.text('Mark Topic as Completed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Topic Completed (Tap to Undo)'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 5 topics completed'), findsOneWidget);
+  });
+
   test('Validators normalize queries and validate HTTPS URLs', () {
     expect(Validators.normalizeQuery('  Health Card  '), 'health card');
     expect(Validators.isValidHttpsUrl('https://example.gov/scheme'), isTrue);

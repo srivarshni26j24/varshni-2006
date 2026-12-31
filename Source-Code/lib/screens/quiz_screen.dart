@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../routes/app_routes.dart';
 import '../theme/app_colors.dart';
 
 class _SampleQuizTopic {
@@ -220,6 +221,26 @@ class QuizScreen extends StatelessWidget {
                   child: const Icon(Icons.quiz_rounded, size: 32, color: Colors.white),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.menu_book_rounded, color: colors.primary),
+              ),
+              title: Text('Study in Learning Hub first', style: textTheme.titleSmall),
+              subtitle: const Text('Read topic explanations, examples & key points'),
+              trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.learning),
             ),
           ),
           const SizedBox(height: 22),

@@ -452,6 +452,26 @@ class HomeScreen extends StatelessWidget {
                   color: colors.primaryContainer,
                   borderRadius: BorderRadius.circular(14),
                 ),
+                child: Icon(Icons.school_outlined, color: colors.primary),
+              ),
+              title: Text('Learning hub', style: textTheme.titleSmall),
+              subtitle: const Text('Topic lessons, examples & easy reference notes'),
+              trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.learning),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 child: Icon(Icons.route_rounded, color: colors.primary),
               ),
               title: Text('Step-by-step guidance', style: textTheme.titleSmall),
