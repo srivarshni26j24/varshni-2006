@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/eligibility_data_service.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
@@ -23,10 +24,11 @@ class _EligibilityGuideScreenState extends State<EligibilityGuideScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = context.l10n;
     final schemes = SeedCatalogService.schemesInCategory(_selectedCategoryId);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Eligibility Guide')),
+      appBar: AppBar(title: Text(l10n.titleEligibilityGuide)),
       body: Column(
         children: [
           Padding(

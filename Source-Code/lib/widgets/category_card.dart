@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/category_item.dart';
+import '../services/app_localizations.dart';
 
 /// Reusable rounded category card showing icon, title, description, scheme count,
 /// and clickable navigation indicator.
@@ -20,7 +21,10 @@ class CategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final countLabel = schemeCount == 1 ? '1 scheme' : '$schemeCount schemes';
+    final l10n = context.l10n;
+    final countLabel = l10n.isTamil
+        ? '$schemeCount திட்டங்கள்'
+        : (schemeCount == 1 ? '1 scheme' : '$schemeCount schemes');
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -49,7 +53,7 @@ class CategoryCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            category.label,
+                            l10n.categoryName(category.id, category.label),
                             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -74,7 +78,7 @@ class CategoryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      category.description,
+                      l10n.categoryDescription(category.id, category.description),
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

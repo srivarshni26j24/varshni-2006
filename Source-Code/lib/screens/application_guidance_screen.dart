@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/bookmark_provider.dart';
+import '../services/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../widgets/info_section_card.dart';
 import '../widgets/step_tile.dart';
@@ -100,6 +101,7 @@ class _ApplicationGuidanceScreenState extends State<ApplicationGuidanceScreen> {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bookmarks = context.watch<BookmarkProvider>();
+    final l10n = context.l10n;
 
     final isOnline = _selectedTab == _ApplicationModeTab.online;
     final steps = isOnline ? _onlineSteps : _offlineSteps;
@@ -108,7 +110,7 @@ class _ApplicationGuidanceScreenState extends State<ApplicationGuidanceScreen> {
     final progress = steps.isEmpty ? 0.0 : completed / steps.length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Application Guidance')),
+      appBar: AppBar(title: Text(l10n.titleApplyGuide)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
         children: [

@@ -5,6 +5,7 @@ import '../core/constants/app_constants.dart';
 import '../models/service_procedure_model.dart';
 import '../providers/bookmark_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/seed_catalog_service.dart';
 import '../widgets/category_chip_bar.dart';
 import '../widgets/empty_state_view.dart';
@@ -36,6 +37,7 @@ class ExploreScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final bookmarks = context.watch<BookmarkProvider>();
+    final l10n = context.l10n;
 
     final filteredSchemes = selectedCategoryId == AppConstants.categoryAll
         ? SeedCatalogService.schemes
@@ -49,10 +51,10 @@ class ExploreScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Explore'),
+        title: Text(l10n.titleExplore),
         actions: [
           IconButton(
-            tooltip: 'Search',
+            tooltip: l10n.search,
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.search),
             icon: const Icon(Icons.search_rounded),
           ),
@@ -66,16 +68,16 @@ class ExploreScreen extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               child: SegmentedButton<ExploreTab>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: ExploreTab.schemes,
-                    icon: Icon(Icons.account_balance_outlined),
-                    label: Text('Schemes'),
+                    icon: const Icon(Icons.account_balance_outlined),
+                    label: Text(l10n.titleSchemes),
                   ),
                   ButtonSegment(
                     value: ExploreTab.services,
-                    icon: Icon(Icons.assignment_outlined),
-                    label: Text('Services'),
+                    icon: const Icon(Icons.assignment_outlined),
+                    label: Text(l10n.titleServices),
                   ),
                 ],
                 selected: {activeTab},

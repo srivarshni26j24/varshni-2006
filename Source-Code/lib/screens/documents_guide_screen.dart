@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/category_chip_bar.dart';
@@ -22,10 +23,11 @@ class _DocumentsGuideScreenState extends State<DocumentsGuideScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = context.l10n;
     final schemes = SeedCatalogService.schemesInCategory(_selectedCategoryId);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Documents Guide')),
+      appBar: AppBar(title: Text(l10n.titleDocumentsGuide)),
       body: Column(
         children: [
           Padding(

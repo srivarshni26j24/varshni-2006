@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/seed_catalog_service.dart';
 import '../widgets/category_card.dart';
 
@@ -10,14 +11,15 @@ class SchemeCategoriesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final categories = SeedCatalogService.schemeCategories;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scheme Categories'),
+        title: Text(l10n.titleCategories),
         actions: [
           IconButton(
-            tooltip: 'Search',
+            tooltip: l10n.search,
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.search),
             icon: const Icon(Icons.search_rounded),
           ),
@@ -27,7 +29,10 @@ class SchemeCategoriesScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
         children: [
           Text(
-            'Explore ${categories.length} organized categories to find benefits, eligibility rules, and simple application steps.',
+            l10n.t(
+              'Explore ${categories.length} organized categories to find benefits, eligibility rules, and simple application steps.',
+              'பயன்கள், தகுதி விதிகள் மற்றும் எளிய விண்ணப்ப படிகளைக் கண்டறிய ${categories.length} வகைகளை ஆராயுங்கள்.',
+            ),
             style: textTheme.bodySmall,
           ),
           const SizedBox(height: 16),

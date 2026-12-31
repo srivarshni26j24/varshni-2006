@@ -4,6 +4,7 @@ import 'package:benivo/providers/app_settings_provider.dart';
 import 'package:benivo/providers/bookmark_provider.dart';
 import 'package:benivo/providers/recently_viewed_provider.dart';
 import 'package:benivo/routes/app_routes.dart';
+import 'package:benivo/services/app_localizations.dart';
 import 'package:benivo/services/quiz_data_service.dart';
 import 'package:benivo/services/seed_catalog_service.dart';
 import 'package:benivo/utils/validators.dart';
@@ -692,6 +693,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Eligibility Rules ('), findsOneWidget);
     expect(find.textContaining('Services & Procedures ('), findsNothing);
+  });
+
+  testWidgets('Language switcher toggles BENIVO between English and Tamil', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.home));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome to BENIVO!'), findsOneWidget);
+    expect(find.text('Scheme categories'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+
+    // Toggle to Tamil via the compact header pill
+    await tester.tap(find.text('த'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('BENIVO-க்கு வரவேற்கிறோம்!'), findsOneWidget);
+    expect(find.text('திட்ட வகைகள்'), findsOneWidget);
+    expect(find.text('முகப்பு'), findsOneWidget);
+    expect(find.text('ஆராய்'), findsOneWidget);
+    expect(find.text('வினாடி வினா'), findsOneWidget);
+    expect(find.text('சுயவிவரம்'), findsOneWidget);
+    expect(find.text('கல்வி'), findsOneWidget);
+
+    // Switch back to English via Settings
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('அமைப்புகள்'), findsOneWidget);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+  });
+
+  test('AppSettingsProvider changes language between English and Tamil', () async {
+    final provider = AppSettingsProvider();
+    expect(provider.language, AppLanguage.english);
+
+    await provider.setLanguage(AppLanguage.tamil);
+    expect(provider.language, AppLanguage.tamil);
+
+    await provider.toggleLanguage();
+    expect(provider.language, AppLanguage.english);
   });
 
   test('Validators normalize queries and validate HTTPS URLs', () {

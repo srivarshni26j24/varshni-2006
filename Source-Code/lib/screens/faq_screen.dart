@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/faq_item.dart';
 import '../providers/bookmark_provider.dart';
+import '../services/app_localizations.dart';
 import '../services/faq_data_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/empty_state_view.dart';
@@ -38,6 +39,7 @@ class _FaqScreenState extends State<FaqScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = context.l10n;
 
     final filtered = FaqDataService.filter(topic: _selectedTopic, query: _query);
     final topicsToShow = _selectedTopic == FaqDataService.topicAll
@@ -45,7 +47,7 @@ class _FaqScreenState extends State<FaqScreen> {
         : FaqDataService.topics.where((t) => t.id == _selectedTopic).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Frequently Asked Questions')),
+      appBar: AppBar(title: Text(l10n.titleFaq)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
         children: [

@@ -45,6 +45,14 @@ class LocalStorageService {
     await _prefs.setDouble(AppConstants.textScaleKey, scale);
   }
 
+  String loadLanguageCode() {
+    return _prefs.getString(AppConstants.languageKey) ?? 'en';
+  }
+
+  Future<void> saveLanguageCode(String code) async {
+    await _prefs.setString(AppConstants.languageKey, code);
+  }
+
   bool loadOnboardingCompleted() {
     return _prefs.getBool(AppConstants.hasCompletedOnboardingKey) ?? false;
   }

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/constants/app_constants.dart';
 import '../providers/app_settings_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -13,17 +14,62 @@ class SettingsScreen extends StatelessWidget {
     final settings = context.watch<AppSettingsProvider>();
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l10n.titleSettings)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           Text(
-            'Display & readability',
+            l10n.displayAndReadability,
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
+
+          // Language selector card (English / தமிழ்)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.translate_rounded, color: colors.primary),
+                      const SizedBox(width: 10),
+                      Text(l10n.appLanguageTitle, style: textTheme.titleMedium),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.appLanguageDesc,
+                    style: textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<AppLanguage>(
+                      segments: AppLanguage.values
+                          .map(
+                            (lang) => ButtonSegment<AppLanguage>(
+                              value: lang,
+                              label: Text(lang.nativeName),
+                            ),
+                          )
+                          .toList(),
+                      selected: {settings.language},
+                      onSelectionChanged: (selection) {
+                        settings.setLanguage(selection.first);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -34,33 +80,33 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.palette_outlined, color: colors.primary),
                       const SizedBox(width: 10),
-                      Text('App theme', style: textTheme.titleMedium),
+                      Text(l10n.appThemeTitle, style: textTheme.titleMedium),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Blue & white Light theme is recommended for bright readability.',
+                    l10n.appThemeDesc,
                     style: textTheme.bodySmall,
                   ),
                   const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<ThemeMode>(
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: ThemeMode.light,
-                          icon: Icon(Icons.light_mode_outlined),
-                          label: Text('Light'),
+                          icon: const Icon(Icons.light_mode_outlined),
+                          label: Text(l10n.lightTheme),
                         ),
                         ButtonSegment(
                           value: ThemeMode.dark,
-                          icon: Icon(Icons.dark_mode_outlined),
-                          label: Text('Dark'),
+                          icon: const Icon(Icons.dark_mode_outlined),
+                          label: Text(l10n.darkTheme),
                         ),
                         ButtonSegment(
                           value: ThemeMode.system,
-                          icon: Icon(Icons.brightness_auto_outlined),
-                          label: Text('System'),
+                          icon: const Icon(Icons.brightness_auto_outlined),
+                          label: Text(l10n.systemTheme),
                         ),
                       ],
                       selected: {settings.themeMode},
@@ -84,12 +130,12 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.text_fields_rounded, color: colors.primary),
                       const SizedBox(width: 10),
-                      Text('Reading text size', style: textTheme.titleMedium),
+                      Text(l10n.readingTextSize, style: textTheme.titleMedium),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Make text larger for more comfortable reading across all screens.',
+                    l10n.readingTextSizeDesc,
                     style: textTheme.bodySmall,
                   ),
                   const SizedBox(height: 14),
@@ -100,7 +146,7 @@ class SettingsScreen extends StatelessWidget {
                           .map(
                             (scale) => ButtonSegment<AppTextScale>(
                               value: scale,
-                              label: Text(scale.label),
+                              label: Text(l10n.textScaleLabel(scale)),
                             ),
                           )
                           .toList(),
@@ -119,7 +165,7 @@ class SettingsScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
-                      'Preview: Follow these steps to prepare your documents clearly.',
+                      l10n.textSizePreview,
                       style: textTheme.bodyMedium?.copyWith(color: colors.onPrimaryContainer),
                     ),
                   ),
@@ -129,7 +175,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'About',
+            l10n.aboutTitle,
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
@@ -139,25 +185,25 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: Icon(Icons.account_balance_rounded, color: colors.primary),
                   title: const Text(AppConstants.appName),
-                  subtitle: const Text(AppConstants.appTagline),
+                  subtitle: Text(l10n.appTagline),
                 ),
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.tag_rounded, color: colors.primary),
-                  title: const Text('Version'),
+                  title: Text(l10n.versionLabel),
                   subtitle: const Text(AppConstants.appVersion),
                 ),
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.android_rounded, color: colors.primary),
-                  title: const Text('Application ID'),
+                  title: Text(l10n.appIdLabel),
                   subtitle: const Text(AppConstants.appPackageId),
                 ),
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.auto_awesome_outlined, color: colors.primary),
-                  title: const Text('View app walkthrough'),
-                  subtitle: const Text('Replay the 3-step BENIVO guide'),
+                  title: Text(l10n.replayWalkthrough),
+                  subtitle: Text(l10n.replayWalkthroughSub),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).pushNamed(AppRoutes.onboarding),
                 ),

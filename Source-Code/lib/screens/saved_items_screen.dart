@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/bookmark_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/faq_data_service.dart';
 import '../services/learning_data_service.dart';
 import '../services/seed_catalog_service.dart';
@@ -35,6 +36,7 @@ class _SavedItemsScreenState extends State<SavedItemsScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final bookmarks = context.watch<BookmarkProvider>();
+    final l10n = context.l10n;
 
     final savedSchemes = SeedCatalogService.schemes
         .where((s) => bookmarks.isSchemeSaved(s.id))
@@ -70,7 +72,7 @@ class _SavedItemsScreenState extends State<SavedItemsScreen> {
         visibleFaqs.isEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Saved Items')),
+      appBar: AppBar(title: Text(l10n.titleSavedItems)),
       body: allEmpty
           ? const EmptyStateView(
               icon: Icons.bookmarks_outlined,

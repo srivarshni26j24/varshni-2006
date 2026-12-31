@@ -6,6 +6,7 @@ import '../models/scheme_model.dart';
 import '../providers/bookmark_provider.dart';
 import '../providers/recently_viewed_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/eligibility_data_service.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
@@ -51,6 +52,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bookmarks = context.watch<BookmarkProvider>();
+    final l10n = context.l10n;
     final isSaved = bookmarks.isSchemeSaved(scheme.id);
     final totalSteps = scheme.applicationSteps.length;
     final completedSteps = bookmarks.completedStepCount(scheme.id, totalSteps);
@@ -60,10 +62,10 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scheme Details'),
+        title: Text(l10n.titleSchemeDetails),
         actions: [
           IconButton(
-            tooltip: isSaved ? 'Remove bookmark' : 'Save scheme',
+            tooltip: isSaved ? l10n.removeBookmark : l10n.saveScheme,
             onPressed: () => bookmarks.toggleScheme(scheme.id),
             icon: Icon(
               isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
@@ -102,7 +104,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        SeedCatalogService.categoryLabel(scheme.categoryId),
+                        l10n.categoryName(scheme.categoryId, SeedCatalogService.categoryLabel(scheme.categoryId)),
                         style: textTheme.labelSmall?.copyWith(color: Colors.white),
                       ),
                     ),
@@ -174,7 +176,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
 
           // 1. Scheme Overview
           InfoSectionCard(
-            title: 'Scheme overview',
+            title: l10n.secOverview,
             icon: Icons.menu_book_rounded,
             child: Text(
               scheme.resolvedOverview,
@@ -185,7 +187,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
 
           // 2. Purpose
           InfoSectionCard(
-            title: 'Purpose',
+            title: l10n.secPurpose,
             icon: Icons.flag_outlined,
             child: Text(
               scheme.resolvedPurpose,
@@ -196,7 +198,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
 
           // 3. Benefits
           InfoSectionCard(
-            title: 'Benefits',
+            title: l10n.secBenefits,
             icon: Icons.verified_rounded,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,7 +227,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
 
           // 4. Eligibility
           InfoSectionCard(
-            title: 'Eligibility',
+            title: l10n.secEligibility,
             icon: Icons.checklist_rounded,
             trailing: TextButton(
               onPressed: () => Navigator.of(context).pushNamed(AppRoutes.eligibility),
@@ -237,7 +239,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
 
           // 5. Required documents
           InfoSectionCard(
-            title: 'Required documents',
+            title: l10n.secDocuments,
             icon: Icons.folder_copy_outlined,
             trailing: TextButton(
               onPressed: () => Navigator.of(context).pushNamed(AppRoutes.documents),
@@ -252,7 +254,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
 
           // 6. Application process (interactive step tracker)
           InfoSectionCard(
-            title: 'Application process',
+            title: l10n.secApplicationProcess,
             icon: Icons.route_rounded,
             trailing: completedSteps > 0
                 ? TextButton(
@@ -309,7 +311,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
           if (links.isNotEmpty) ...[
             const SizedBox(height: 14),
             InfoSectionCard(
-              title: 'Official reference links',
+              title: l10n.secOfficialLinks,
               icon: Icons.link_rounded,
               trailing: TextButton(
                 onPressed: () => Navigator.of(context).pushNamed(AppRoutes.applicationGuidance),

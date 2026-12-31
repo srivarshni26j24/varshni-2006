@@ -7,10 +7,12 @@ import '../providers/app_settings_provider.dart';
 import '../providers/bookmark_provider.dart';
 import '../providers/recently_viewed_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/benivo_logo.dart';
 import '../widgets/category_card.dart';
+import '../widgets/language_toggle_pill.dart';
 
 class _PopularTopic {
   const _PopularTopic({
@@ -120,6 +122,7 @@ class HomeScreen extends StatelessWidget {
     final bookmarks = context.watch<BookmarkProvider>();
     final recentProvider = context.watch<RecentlyViewedProvider>();
     final recentItems = recentProvider.items;
+    final l10n = context.l10n;
 
     final quickCategories = SeedCatalogService.schemeCategories;
 
@@ -141,15 +144,17 @@ class HomeScreen extends StatelessWidget {
                       style: textTheme.headlineMedium?.copyWith(letterSpacing: 0.4),
                     ),
                     Text(
-                      AppConstants.appTagline,
+                      l10n.appTagline,
                       style: textTheme.bodySmall,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
+              const LanguageTogglePill(),
+              const SizedBox(width: 6),
               IconButton(
-                tooltip: 'Saved items',
+                tooltip: l10n.savedItems,
                 onPressed: onOpenSaved,
                 style: IconButton.styleFrom(
                   backgroundColor: colors.surface,
@@ -163,7 +168,7 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               IconButton(
-                tooltip: 'Settings',
+                tooltip: l10n.settings,
                 onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
                 style: IconButton.styleFrom(
                   backgroundColor: colors.surface,
@@ -223,7 +228,7 @@ class HomeScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          isGuest ? 'EXPLORING AS GUEST' : 'WELCOME BACK',
+                          isGuest ? l10n.exploringAsGuestBadge : l10n.welcomeBackBadge,
                           style: textTheme.labelSmall?.copyWith(
                             color: Colors.white,
                             letterSpacing: 0.8,
@@ -232,14 +237,12 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        isGuest
-                            ? 'Welcome, Guest!'
-                            : 'Welcome to BENIVO!',
+                        isGuest ? l10n.welcomeGuestBang : l10n.welcomeToBenivoBang,
                         style: textTheme.headlineSmall?.copyWith(color: Colors.white),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Find clear guides for government schemes, documents, and step-by-step services.',
+                        l10n.homeBannerSubtitle,
                         style: textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.9),
                         ),
@@ -278,7 +281,7 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Search schemes, topics, or procedures...',
+                        l10n.homeSearchHint,
                         style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     ),
@@ -294,12 +297,12 @@ class HomeScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Scheme categories',
+                l10n.schemeCategories,
                 style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
               TextButton.icon(
                 onPressed: () => Navigator.of(context).pushNamed(AppRoutes.categories),
-                icon: const Text('See all'),
+                icon: Text(l10n.seeAll),
                 label: const Icon(Icons.chevron_right_rounded, size: 20),
               ),
             ],
@@ -322,12 +325,12 @@ class HomeScreen extends StatelessWidget {
 
           // 4. Popular Topics
           Text(
-            'Popular topics',
+            l10n.popularTopics,
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           Text(
-            'Quick access to commonly searched guides.',
+            l10n.popularTopicsSub,
             style: textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -354,13 +357,13 @@ class HomeScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Recently viewed',
+                l10n.recentlyViewed,
                 style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
               if (recentItems.isNotEmpty)
                 TextButton(
                   onPressed: recentProvider.clear,
-                  child: const Text('Clear'),
+                  child: Text(l10n.clear),
                 ),
             ],
           ),
@@ -385,10 +388,10 @@ class HomeScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Nothing viewed yet', style: textTheme.titleSmall),
+                          Text(l10n.nothingViewedYet, style: textTheme.titleSmall),
                           const SizedBox(height: 2),
                           Text(
-                            'Schemes and procedures you open will appear here for quick return.',
+                            l10n.nothingViewedDesc,
                             style: textTheme.bodySmall,
                           ),
                         ],
@@ -454,8 +457,8 @@ class HomeScreen extends StatelessWidget {
                 ),
                 child: Icon(Icons.school_outlined, color: colors.primary),
               ),
-              title: Text('Learning hub', style: textTheme.titleSmall),
-              subtitle: const Text('Topic lessons, examples & easy reference notes'),
+              title: Text(l10n.learningHubTitle, style: textTheme.titleSmall),
+              subtitle: Text(l10n.learningHubSub),
               trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
               onTap: () => Navigator.of(context).pushNamed(AppRoutes.learning),
             ),
@@ -474,8 +477,8 @@ class HomeScreen extends StatelessWidget {
                 ),
                 child: Icon(Icons.route_rounded, color: colors.primary),
               ),
-              title: Text('Step-by-step guidance', style: textTheme.titleSmall),
-              subtitle: const Text('Track all 5 stages from scheme to submission'),
+              title: Text(l10n.stepGuidanceTitle, style: textTheme.titleSmall),
+              subtitle: Text(l10n.stepGuidanceSub),
               trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
               onTap: () => Navigator.of(context).pushNamed(AppRoutes.guidance),
             ),
@@ -494,8 +497,8 @@ class HomeScreen extends StatelessWidget {
                 ),
                 child: Icon(Icons.lightbulb_outline_rounded, color: colors.primary),
               ),
-              title: Text('Practical real-life examples', style: textTheme.titleSmall),
-              subtitle: const Text('Fictional case studies for eligibility, docs & steps'),
+              title: Text(l10n.practicalExamplesTitle, style: textTheme.titleSmall),
+              subtitle: Text(l10n.practicalExamplesSub),
               trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
               onTap: () => Navigator.of(context).pushNamed(AppRoutes.examples),
             ),
@@ -503,12 +506,12 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           Text(
-            'Quick reference',
+            l10n.quickReference,
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           Text(
-            'Handy shortcuts whenever you need help.',
+            l10n.quickReferenceSub,
             style: textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -522,26 +525,28 @@ class HomeScreen extends StatelessWidget {
             children: [
               _QuickReferenceTile(
                 icon: Icons.bookmarks_outlined,
-                title: 'Saved guides',
-                subtitle: '${bookmarks.totalSavedCount} offline',
+                title: l10n.savedGuides,
+                subtitle: l10n.isTamil
+                    ? '${bookmarks.totalSavedCount} ஆஃப்லைன்'
+                    : '${bookmarks.totalSavedCount} offline',
                 onTap: onOpenSaved,
               ),
               _QuickReferenceTile(
                 icon: Icons.help_outline_rounded,
-                title: 'FAQs & answers',
-                subtitle: 'By topic',
+                title: l10n.faqsAnswers,
+                subtitle: l10n.byTopic,
                 onTap: () => Navigator.of(context).pushNamed(AppRoutes.faq),
               ),
               _QuickReferenceTile(
                 icon: Icons.checklist_rounded,
-                title: 'Eligibility guide',
-                subtitle: 'Who may qualify',
+                title: l10n.eligibilityGuide,
+                subtitle: l10n.whoMayQualify,
                 onTap: () => Navigator.of(context).pushNamed(AppRoutes.eligibility),
               ),
               _QuickReferenceTile(
                 icon: Icons.quiz_outlined,
-                title: 'Quick quiz',
-                subtitle: 'Test knowledge',
+                title: l10n.quickQuiz,
+                subtitle: l10n.testKnowledge,
                 onTap: onOpenQuiz,
               ),
             ],

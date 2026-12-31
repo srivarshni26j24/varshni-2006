@@ -5,6 +5,7 @@ import '../models/guidance_step.dart';
 import '../models/service_procedure_model.dart';
 import '../providers/bookmark_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/guidance_data_service.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
@@ -36,6 +37,7 @@ class _StepGuidanceScreenState extends State<StepGuidanceScreen> {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bookmarks = context.watch<BookmarkProvider>();
+    final l10n = context.l10n;
 
     final isGeneral = _selectedGuideId == GuidanceDataService.generalJourneyId;
     final selectedService = isGeneral
@@ -50,12 +52,12 @@ class _StepGuidanceScreenState extends State<StepGuidanceScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Step-by-Step Guide'),
+        title: Text(l10n.titleStepGuide),
         actions: [
           if (completedSteps > 0)
             TextButton(
               onPressed: () => bookmarks.clearStepsFor(_selectedGuideId),
-              child: const Text('Reset'),
+              child: Text(l10n.reset),
             ),
         ],
       ),

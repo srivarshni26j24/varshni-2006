@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../models/practical_example.dart';
+import '../services/app_localizations.dart';
 import '../services/examples_data_service.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
@@ -22,10 +23,11 @@ class _PracticalExamplesScreenState extends State<PracticalExamplesScreen> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = context.l10n;
     final examples = ExamplesDataService.byCategory(_selectedCategoryId);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Practical Examples')),
+      appBar: AppBar(title: Text(l10n.titlePracticalExamples)),
       body: Column(
         children: [
           Padding(

@@ -6,6 +6,7 @@ import '../core/constants/app_constants.dart';
 import '../models/scheme_model.dart';
 import '../providers/bookmark_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/seed_catalog_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/validators.dart';
@@ -47,6 +48,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bookmarks = context.watch<BookmarkProvider>();
+    final l10n = context.l10n;
 
     final normalized = Validators.normalizeQuery(_query);
     final baseSchemes = SeedCatalogService.schemesInCategory(_selectedCategoryId);
@@ -66,10 +68,10 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Quick Reference'),
+        title: Text(l10n.titleQuickReference),
         actions: [
           IconButton(
-            tooltip: 'Saved items',
+            tooltip: l10n.savedItems,
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.savedItems),
             icon: Badge.count(
               count: bookmarks.totalSavedCount,
@@ -78,7 +80,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: l10n.settings,
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
             icon: const Icon(Icons.settings_outlined),
           ),

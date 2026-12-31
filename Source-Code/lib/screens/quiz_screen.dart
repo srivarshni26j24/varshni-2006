@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz_models.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/quiz_data_service.dart';
 import '../theme/app_colors.dart';
 
@@ -30,6 +31,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = context.l10n;
 
     final previewSession = QuizDataService.buildSessionTopic(
       selectedTopic: _selectedTopic,
@@ -37,7 +39,7 @@ class _QuizScreenState extends State<QuizScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Knowledge Quiz')),
+      appBar: AppBar(title: Text(l10n.titleKnowledgeQuiz)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
         children: [
@@ -63,7 +65,7 @@ class _QuizScreenState extends State<QuizScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'QUIZ LEVELS & TOPICS',
+                            l10n.quizLevelsHeader,
                             style: textTheme.labelSmall?.copyWith(
                               color: Colors.white70,
                               letterSpacing: 0.8,
@@ -71,7 +73,7 @@ class _QuizScreenState extends State<QuizScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Pick a difficulty level and topic, then start your quiz.',
+                            l10n.quizLevelsTitle,
                             style: textTheme.titleLarge?.copyWith(color: Colors.white),
                           ),
                         ],
@@ -120,8 +122,8 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
                 child: Icon(Icons.menu_book_rounded, color: colors.primary),
               ),
-              title: Text('Study in Learning Hub first', style: textTheme.titleSmall),
-              subtitle: const Text('Read topic explanations, examples & key points'),
+              title: Text(l10n.quizStudyFirst, style: textTheme.titleSmall),
+              subtitle: Text(l10n.quizStudyFirstSub),
               trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
               onTap: () => Navigator.of(context).pushNamed(AppRoutes.learning),
             ),
@@ -130,7 +132,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
           // Step 1: Select Difficulty Level
           Text(
-            '1. Select difficulty level',
+            l10n.quizStep1,
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
@@ -149,7 +151,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   selected: _selectedDifficulty == null,
                   showCheckmark: false,
                   label: Text(
-                    'All Levels',
+                    l10n.quizAllLevels,
                     style: TextStyle(
                       color: _selectedDifficulty == null ? colors.onPrimary : colors.onSurface,
                       fontWeight: FontWeight.w700,
@@ -166,7 +168,7 @@ class _QuizScreenState extends State<QuizScreen> {
                       selected: selected,
                       showCheckmark: false,
                       label: Text(
-                        level.label,
+                        l10n.difficultyLabel(level.label),
                         style: TextStyle(
                           color: selected ? colors.onPrimary : colors.onSurface,
                           fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
@@ -183,18 +185,18 @@ class _QuizScreenState extends State<QuizScreen> {
 
           // Step 2: Select Government Service Topic
           Text(
-            '2. Select a topic',
+            l10n.quizStep2,
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           Text(
-            'Tap a topic below, then press Start Quiz.',
+            l10n.t('Tap a topic below, then press Start Quiz.', 'கீழே ஒரு தலைப்பைத் தேர்ந்தெடுத்து வினாடி வினாவைத் தொடங்கவும்.'),
             style: textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
           _TopicSelectionCard(
-            title: 'All Topics',
-            subtitle: 'Mix questions from every government service topic',
+            title: l10n.quizAllTopics,
+            subtitle: l10n.t('Mix questions from every government service topic', 'அனைத்து அரசு சேவை தலைப்புகளிலிருந்தும் கேள்விகள்'),
             icon: Icons.grid_view_rounded,
             questionCount: QuizDataService.buildSessionTopic(
               selectedTopic: null,

@@ -7,6 +7,7 @@ import '../models/scheme_model.dart';
 import '../models/service_procedure_model.dart';
 import '../providers/bookmark_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/eligibility_data_service.dart';
 import '../services/guidance_data_service.dart';
 import '../services/seed_catalog_service.dart';
@@ -162,6 +163,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final textTheme = Theme.of(context).textTheme;
     final normalized = Validators.normalizeQuery(_query);
     final bookmarks = context.watch<BookmarkProvider>();
+    final l10n = context.l10n;
 
     final showSchemes = _scope == SearchScope.all || _scope == SearchScope.schemes;
     final showServices = _scope == SearchScope.all || _scope == SearchScope.services;
@@ -190,7 +192,7 @@ class _SearchScreenState extends State<SearchScreen> {
             autofocus: true,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'Search schemes, eligibility, services...',
+              hintText: l10n.searchHint,
               prefixIcon: Icon(Icons.search_rounded, color: colors.primary),
               suffixIcon: _query.isEmpty
                   ? null
@@ -220,11 +222,18 @@ class _SearchScreenState extends State<SearchScreen> {
               itemBuilder: (context, index) {
                 final scope = SearchScope.values[index];
                 final selected = _scope == scope;
+                final scopeLabel = switch (scope) {
+                  SearchScope.all => l10n.scopeAll,
+                  SearchScope.schemes => l10n.scopeSchemes,
+                  SearchScope.services => l10n.scopeServices,
+                  SearchScope.eligibility => l10n.scopeEligibility,
+                  SearchScope.procedures => l10n.scopeProcedures,
+                };
                 return FilterChip(
                   selected: selected,
                   showCheckmark: false,
                   label: Text(
-                    scope.label,
+                    scopeLabel,
                     style: TextStyle(
                       color: selected ? colors.onPrimary : colors.onSurface,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
@@ -252,7 +261,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     children: [
                       if (normalized.isEmpty) ...[
                         Text(
-                          'Popular keywords',
+                          l10n.popularKeywords,
                           style: textTheme.labelLarge?.copyWith(color: colors.primary),
                         ),
                         const SizedBox(height: 8),

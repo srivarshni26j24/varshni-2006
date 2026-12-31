@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/category_item.dart';
+import '../services/app_localizations.dart';
 
 class CategoryChipBar extends StatelessWidget {
   const CategoryChipBar({
@@ -17,6 +18,7 @@ class CategoryChipBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return SizedBox(
       height: 50,
       child: ListView.separated(
@@ -36,7 +38,7 @@ class CategoryChipBar extends StatelessWidget {
               color: isSelected ? colors.onPrimary : colors.primary,
             ),
             label: Text(
-              category.label,
+              l10n.categoryName(category.id, category.label),
               style: TextStyle(
                 color: isSelected ? colors.onPrimary : colors.onSurface,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,

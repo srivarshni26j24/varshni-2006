@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../core/constants/app_constants.dart';
 import '../providers/app_settings_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../widgets/benivo_logo.dart';
+import '../widgets/language_toggle_pill.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -50,6 +51,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -59,6 +61,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             position: _slide,
             child: Column(
               children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(24, 12, 24, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [LanguageTogglePill()],
+                  ),
+                ),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
@@ -80,7 +89,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  AppConstants.appTagline,
+                                  l10n.appTagline,
                                   style: textTheme.labelSmall?.copyWith(
                                     color: colors.primary,
                                     letterSpacing: 0.2,
@@ -89,35 +98,35 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'Welcome to ${AppConstants.appName}',
+                                l10n.welcomeToBenivo,
                                 textAlign: TextAlign.center,
                                 style: textTheme.headlineMedium?.copyWith(fontSize: 28),
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                'BENIVO helps you understand government schemes, procedures, and services in simple language — so you know what to do and which documents to keep ready.',
+                                l10n.welcomeDescription,
                                 textAlign: TextAlign.center,
                                 style: textTheme.bodyMedium?.copyWith(
                                   color: colors.onSurfaceVariant,
                                 ),
                               ),
                               const SizedBox(height: 24),
-                              const _WelcomeHighlightCard(
+                              _WelcomeHighlightCard(
                                 icon: Icons.account_balance_outlined,
-                                title: 'Government schemes',
-                                subtitle: 'Benefits and eligibility explained clearly in plain words.',
+                                title: l10n.welcomeHighlightSchemesTitle,
+                                subtitle: l10n.welcomeHighlightSchemesSub,
                               ),
                               const SizedBox(height: 10),
-                              const _WelcomeHighlightCard(
+                              _WelcomeHighlightCard(
                                 icon: Icons.format_list_numbered_rounded,
-                                title: 'Simple procedures',
-                                subtitle: 'Follow step-by-step instructions and document checklists.',
+                                title: l10n.welcomeHighlightProceduresTitle,
+                                subtitle: l10n.welcomeHighlightProceduresSub,
                               ),
                               const SizedBox(height: 10),
-                              const _WelcomeHighlightCard(
+                              _WelcomeHighlightCard(
                                 icon: Icons.support_agent_rounded,
-                                title: 'Public services',
-                                subtitle: 'Find timelines, fees, and offline guides anytime.',
+                                title: l10n.welcomeHighlightServicesTitle,
+                                subtitle: l10n.welcomeHighlightServicesSub,
                               ),
                             ],
                           ),
@@ -135,7 +144,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         width: double.infinity,
                         child: FilledButton.icon(
                           onPressed: () => _enterApp(asGuest: false),
-                          icon: const Text('Get Started'),
+                          icon: Text(l10n.getStarted),
                           label: const Icon(Icons.arrow_forward_rounded),
                         ),
                       ),
@@ -149,12 +158,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             side: BorderSide(color: colors.primary, width: 1.4),
                           ),
                           icon: const Icon(Icons.person_outline_rounded),
-                          label: const Text('Explore as Guest'),
+                          label: Text(l10n.exploreAsGuest),
                         ),
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'No account required • Easy for all age groups',
+                        l10n.noAccountNote,
                         style: textTheme.bodySmall,
                         textAlign: TextAlign.center,
                       ),

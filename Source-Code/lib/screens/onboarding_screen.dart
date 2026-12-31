@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/app_settings_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 class _OnboardingPageData {
@@ -36,40 +37,49 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
 
-  static const List<_OnboardingPageData> _pages = [
+  List<_OnboardingPageData> _buildPages(AppStrings l10n) => [
     _OnboardingPageData(
-      badgeLabel: 'STEP 1 OF 3 • SCHEMES',
-      title: 'Understand Schemes Clearly',
-      description:
-          'Browse government schemes with simple summaries of benefits, eligibility, and required documents—written in clear language for all ages.',
+      badgeLabel: l10n.onboard1Badge,
+      title: l10n.onboard1Title,
+      description: l10n.onboard1Desc,
       icon: Icons.account_balance_rounded,
       secondaryIcon: Icons.verified_rounded,
-      highlights: ['Key benefits', 'Who can apply', 'Document list'],
-      gradientColors: [AppColors.primaryBlue, AppColors.accentSky],
+      highlights: [
+        l10n.t('Key benefits', 'முக்கியப் பயன்கள்'),
+        l10n.t('Who can apply', 'யார் விண்ணப்பிக்கலாம்'),
+        l10n.t('Document list', 'ஆவணப் பட்டியல்'),
+      ],
+      gradientColors: const [AppColors.primaryBlue, AppColors.accentSky],
     ),
     _OnboardingPageData(
-      badgeLabel: 'STEP 2 OF 3 • PROCEDURES',
-      title: 'Procedures & Real Examples',
-      description:
-          'Follow step-by-step government procedures and learn through practical examples so you always know what to prepare and do next.',
+      badgeLabel: l10n.onboard2Badge,
+      title: l10n.onboard2Title,
+      description: l10n.onboard2Desc,
       icon: Icons.format_list_numbered_rounded,
       secondaryIcon: Icons.lightbulb_outline_rounded,
-      highlights: ['Clear steps', 'Simple examples', 'Check progress'],
-      gradientColors: [AppColors.accentSky, AppColors.housingIndigo],
+      highlights: [
+        l10n.t('Clear steps', 'தெளிவான படிகள்'),
+        l10n.t('Simple examples', 'எளிய எடுத்துக்காட்டுகள்'),
+        l10n.t('Check progress', 'முன்னேற்றத்தைக் காண்க'),
+      ],
+      gradientColors: const [AppColors.accentSky, AppColors.housingIndigo],
     ),
     _OnboardingPageData(
-      badgeLabel: 'STEP 3 OF 3 • QUIZZES',
-      title: 'Test Knowledge with Quizzes',
-      description:
-          'Reinforce what you learned through short, friendly quizzes and keep handy quick-reference answers ready even offline.',
+      badgeLabel: l10n.onboard3Badge,
+      title: l10n.onboard3Title,
+      description: l10n.onboard3Desc,
       icon: Icons.quiz_rounded,
       secondaryIcon: Icons.emoji_events_outlined,
-      highlights: ['Quick quizzes', 'Instant tips', 'Offline reference'],
-      gradientColors: [AppColors.primaryBlueDark, AppColors.primaryBlue],
+      highlights: [
+        l10n.t('Quick quizzes', 'விரைவு வினாடி வினா'),
+        l10n.t('Instant tips', 'உடனடி குறிப்புகள்'),
+        l10n.t('Offline reference', 'ஆஃப்லைன் குறிப்பு'),
+      ],
+      gradientColors: const [AppColors.primaryBlueDark, AppColors.primaryBlue],
     ),
   ];
 
-  bool get _isLastPage => _currentIndex == _pages.length - 1;
+  bool get _isLastPage => _currentIndex == 2;
 
   @override
   void dispose() {
@@ -98,6 +108,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final pages = _buildPages(l10n);
 
     return Scaffold(
       body: SafeArea(
@@ -108,7 +120,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Row(
                 children: [
                   Text(
-                    'BENIVO Guide',
+                    l10n.onboardingHeader,
                     style: textTheme.titleSmall?.copyWith(color: colors.primary),
                   ),
                   const Spacer(),
@@ -119,7 +131,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ignoring: _isLastPage,
                       child: TextButton(
                         onPressed: _finishOnboarding,
-                        child: const Text('Skip'),
+                        child: Text(l10n.skip),
                       ),
                     ),
                   ),
@@ -129,9 +141,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                itemCount: _pages.length,
+                itemCount: pages.length,
                 onPageChanged: (index) => setState(() => _currentIndex = index),
-                itemBuilder: (context, index) => _OnboardingSlide(data: _pages[index]),
+                itemBuilder: (context, index) => _OnboardingSlide(data: pages[index]),
               ),
             ),
             Padding(
@@ -141,7 +153,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(_pages.length, (index) {
+                    children: List.generate(pages.length, (index) {
                       final isActive = index == _currentIndex;
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 240),
@@ -161,7 +173,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: _nextPage,
-                      icon: Text(_isLastPage ? 'Continue' : 'Next'),
+                      icon: Text(_isLastPage ? l10n.continueText : l10n.next),
                       label: Icon(
                         _isLastPage ? Icons.check_rounded : Icons.arrow_forward_rounded,
                       ),

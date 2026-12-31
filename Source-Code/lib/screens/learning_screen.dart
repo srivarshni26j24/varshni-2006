@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/bookmark_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../services/learning_data_service.dart';
 import '../theme/app_colors.dart';
 
@@ -15,6 +16,7 @@ class LearningScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bookmarks = context.watch<BookmarkProvider>();
+    final l10n = context.l10n;
 
     final topics = LearningDataService.topics;
     final completedCount = bookmarks.completedStepCount(
@@ -25,12 +27,12 @@ class LearningScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Learning Hub'),
+        title: Text(l10n.titleLearningHub),
         actions: [
           if (completedCount > 0)
             TextButton(
               onPressed: () => bookmarks.clearStepsFor(LearningDataService.trackerKey),
-              child: const Text('Reset'),
+              child: Text(l10n.reset),
             ),
         ],
       ),

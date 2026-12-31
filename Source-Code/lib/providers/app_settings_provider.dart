@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/app_localizations.dart';
 import '../services/local_storage_service.dart';
 
 enum AppTextScale {
@@ -23,16 +24,19 @@ class AppSettingsProvider extends ChangeNotifier {
       : _storage = storage,
         _themeMode = storage?.loadThemeMode() ?? ThemeMode.light,
         _textScale = AppTextScale.fromFactor(storage?.loadTextScale() ?? 1.0),
+        _language = AppLanguage.fromCode(storage?.loadLanguageCode()),
         _hasCompletedOnboarding = storage?.loadOnboardingCompleted() ?? false;
 
   final LocalStorageService? _storage;
   ThemeMode _themeMode;
   AppTextScale _textScale;
+  AppLanguage _language;
   bool _hasCompletedOnboarding;
   bool _isGuestMode = false;
 
   ThemeMode get themeMode => _themeMode;
   AppTextScale get textScale => _textScale;
+  AppLanguage get language => _language;
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
   bool get isGuestMode => _isGuestMode;
 
@@ -48,6 +52,19 @@ class AppSettingsProvider extends ChangeNotifier {
     _textScale = scale;
     notifyListeners();
     await _storage?.saveTextScale(scale.factor);
+  }
+
+  Future<void> setLanguage(AppLanguage language) async {
+    if (_language == language) return;
+    _language = language;
+    notifyListeners();
+    await _storage?.saveLanguageCode(language.code);
+  }
+
+  Future<void> toggleLanguage() {
+    return setLanguage(
+      _language == AppLanguage.english ? AppLanguage.tamil : AppLanguage.english,
+    );
   }
 
   void setGuestMode(bool value) {

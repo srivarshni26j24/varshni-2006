@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../widgets/benivo_logo.dart';
 
@@ -92,6 +93,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       body: Container(
@@ -177,7 +179,7 @@ class _SplashScreenState extends State<SplashScreen>
                                 borderRadius: BorderRadius.circular(24),
                               ),
                               child: Text(
-                                AppConstants.appTagline,
+                                l10n.appTagline,
                                 textAlign: TextAlign.center,
                                 style: textTheme.titleSmall?.copyWith(
                                   color: Colors.white,
@@ -216,7 +218,7 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                           const SizedBox(height: 14),
                           Text(
-                            'Loading your guide...',
+                            l10n.loadingGuide,
                             style: textTheme.bodySmall?.copyWith(
                               color: Colors.white.withValues(alpha: 0.85),
                               letterSpacing: 0.3,

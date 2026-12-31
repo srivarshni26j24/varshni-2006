@@ -6,6 +6,7 @@ import '../providers/app_settings_provider.dart';
 import '../providers/bookmark_provider.dart';
 import '../providers/recently_viewed_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/app_localizations.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -17,13 +18,14 @@ class ProfileScreen extends StatelessWidget {
     final settings = context.watch<AppSettingsProvider>();
     final bookmarks = context.watch<BookmarkProvider>();
     final recent = context.watch<RecentlyViewedProvider>();
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(l10n.titleProfile),
         actions: [
           IconButton(
-            tooltip: 'Settings',
+            tooltip: l10n.settings,
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
             icon: const Icon(Icons.settings_outlined),
           ),
@@ -56,14 +58,12 @@ class ProfileScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          settings.isGuestMode ? 'Guest Explorer' : 'BENIVO Learner',
+                          settings.isGuestMode ? l10n.guestExplorer : l10n.benivoLearner,
                           style: textTheme.titleLarge,
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          settings.isGuestMode
-                              ? 'Exploring freely without an account'
-                              : 'Offline progress saved on this device',
+                          settings.isGuestMode ? l10n.guestSubtitle : l10n.learnerSubtitle,
                           style: textTheme.bodySmall,
                         ),
                       ],
@@ -80,7 +80,7 @@ class ProfileScreen extends StatelessWidget {
                 child: _StatCard(
                   icon: Icons.bookmarks_outlined,
                   value: '${bookmarks.totalSavedCount}',
-                  label: 'Saved guides',
+                  label: l10n.savedGuides,
                 ),
               ),
               const SizedBox(width: 12),
@@ -88,14 +88,14 @@ class ProfileScreen extends StatelessWidget {
                 child: _StatCard(
                   icon: Icons.history_rounded,
                   value: '${recent.items.length}',
-                  label: 'Recently viewed',
+                  label: l10n.recentlyViewed,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 20),
           Text(
-            'Your library & preferences',
+            l10n.yourLibraryPrefs,
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
@@ -104,33 +104,41 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
+                  leading: Icon(Icons.translate_rounded, color: colors.primary),
+                  title: Text(l10n.appLanguageTitle),
+                  subtitle: Text('${settings.language.nativeName} (English / தமிழ்)'),
+                  trailing: const Icon(Icons.swap_horiz_rounded),
+                  onTap: settings.toggleLanguage,
+                ),
+                const Divider(),
+                ListTile(
                   leading: Icon(Icons.bookmarks_outlined, color: colors.primary),
-                  title: const Text('Saved schemes & services'),
-                  subtitle: const Text('Access bookmarked guides offline'),
+                  title: Text(l10n.t('Saved schemes & services', 'சேமித்த திட்டங்கள் & சேவைகள்')),
+                  subtitle: Text(l10n.t('Access bookmarked guides offline', 'சேமித்த வழிகாட்டிகளை ஆஃப்லைனில் காண்க')),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).pushNamed(AppRoutes.savedItems),
                 ),
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.menu_book_outlined, color: colors.primary),
-                  title: const Text('Quick reference & FAQs'),
-                  subtitle: const Text('Document tips and common questions'),
+                  title: Text(l10n.t('Quick reference & FAQs', 'விரைவுக் குறிப்பு & கேள்விகள்')),
+                  subtitle: Text(l10n.t('Document tips and common questions', 'ஆவணக் குறிப்புகள் & பொதுக் கேள்விகள்')),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).pushNamed(AppRoutes.reference),
                 ),
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.text_fields_rounded, color: colors.primary),
-                  title: const Text('Theme & reading text size'),
-                  subtitle: Text('${settings.textScale.label} text • ${settings.themeMode.name} mode'),
+                  title: Text(l10n.t('Theme & reading text size', 'தீம் & வாசிப்பு எழுத்து அளவு')),
+                  subtitle: Text(l10n.textScaleLabel(settings.textScale)),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).pushNamed(AppRoutes.settings),
                 ),
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.auto_awesome_outlined, color: colors.primary),
-                  title: const Text('Replay app walkthrough'),
-                  subtitle: const Text('View the 3-step BENIVO introduction'),
+                  title: Text(l10n.replayWalkthrough),
+                  subtitle: Text(l10n.replayWalkthroughSub),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).pushNamed(AppRoutes.onboarding),
                 ),

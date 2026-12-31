@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz_models.dart';
+import '../services/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 class QuizResultsArgs {
@@ -28,6 +29,7 @@ class QuizResultsScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = context.l10n;
 
     final total = topic.questions.length;
     var correctCount = 0;
@@ -47,7 +49,7 @@ class QuizResultsScreen extends StatelessWidget {
             : 'Nice start! Check the explanations below and visit Learning Hub to review.';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Quiz Results')),
+      appBar: AppBar(title: Text(l10n.titleQuizResults)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -115,7 +117,7 @@ class QuizResultsScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _ResultStatCard(
-                  label: 'Total Questions',
+                  label: l10n.totalQuestions,
                   value: '$total',
                   color: colors.primary,
                   icon: Icons.help_outline_rounded,
@@ -124,7 +126,7 @@ class QuizResultsScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _ResultStatCard(
-                  label: 'Correct',
+                  label: l10n.correctLabel,
                   value: '$correctCount',
                   color: AppColors.successGreen,
                   icon: Icons.check_circle_outline_rounded,
@@ -133,7 +135,7 @@ class QuizResultsScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _ResultStatCard(
-                  label: 'Incorrect',
+                  label: l10n.incorrectLabel,
                   value: '$incorrectCount',
                   color: colors.error,
                   icon: Icons.cancel_outlined,
@@ -150,7 +152,7 @@ class QuizResultsScreen extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: () => Navigator.of(context).pop('retake'),
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Retake Quiz'),
+                  label: Text(l10n.retakeQuiz),
                 ),
               ),
               const SizedBox(width: 10),
@@ -162,7 +164,7 @@ class QuizResultsScreen extends StatelessWidget {
                     side: BorderSide(color: colors.primary, width: 1.4),
                   ),
                   icon: const Icon(Icons.menu_book_rounded),
-                  label: const Text('Back to Learning'),
+                  label: Text(l10n.backToLearning),
                 ),
               ),
             ],
