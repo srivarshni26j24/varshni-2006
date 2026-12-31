@@ -620,6 +620,38 @@ void main() {
     await scrollTo(find.text('Official website'));
   });
 
+  testWidgets('Search screen finds schemes, services, eligibility, and procedures by keyword', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.search));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilterChip, 'Schemes'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Services'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Eligibility'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Procedures'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'income');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('matching results for "income"'), findsOneWidget);
+    expect(find.textContaining('Government Schemes ('), findsOneWidget);
+
+    final searchScroll = find
+        .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+        .first;
+    final servicesHeader = find.textContaining('Services & Procedures (');
+    for (var i = 0; i < 15 && servicesHeader.evaluate().isEmpty; i++) {
+      await tester.drag(searchScroll, const Offset(0, -250));
+      await tester.pumpAndSettle();
+    }
+    expect(servicesHeader, findsOneWidget);
+
+    // Filter to Eligibility scope
+    await tester.tap(find.widgetWithText(FilterChip, 'Eligibility'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Eligibility Rules ('), findsOneWidget);
+    expect(find.textContaining('Services & Procedures ('), findsNothing);
+  });
+
   test('Validators normalize queries and validate HTTPS URLs', () {
     expect(Validators.normalizeQuery('  Health Card  '), 'health card');
     expect(Validators.isValidHttpsUrl('https://example.gov/scheme'), isTrue);
