@@ -26,58 +26,77 @@ class ReferenceScreen extends StatelessWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
         children: [
+          Text(
+            'Your saved guides, display options, and helpful answers.',
+            style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: 14),
           Card(
             clipBehavior: Clip.antiAlias,
             child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: colors.primaryContainer,
-                child: Icon(Icons.bookmarks_outlined, color: colors.onPrimaryContainer),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.bookmarks_rounded, color: colors.primary),
               ),
-              title: const Text('Saved schemes & services'),
-              subtitle: Text('${bookmarks.totalSavedCount} saved offline'),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              title: Text('Saved schemes & services', style: textTheme.titleSmall),
+              subtitle: Text('${bookmarks.totalSavedCount} saved for offline viewing'),
+              trailing: Icon(Icons.arrow_forward_ios_rounded, size: 16, color: colors.primary),
               onTap: () => Navigator.of(context).pushNamed(AppRoutes.savedItems),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Card(
             clipBehavior: Clip.antiAlias,
             child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: colors.secondaryContainer,
-                child: Icon(Icons.tune_rounded, color: colors.onSecondaryContainer),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.text_fields_rounded, color: colors.primary),
               ),
-              title: const Text('Appearance & app settings'),
-              subtitle: const Text('Theme mode (Light / Dark / System)'),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              title: Text('Theme & text size', style: textTheme.titleSmall),
+              subtitle: const Text('Switch colors or enlarge text for easier reading'),
+              trailing: Icon(Icons.arrow_forward_ios_rounded, size: 16, color: colors.primary),
               onTap: () => Navigator.of(context).pushNamed(AppRoutes.settings),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           Text(
-            'Frequently asked questions',
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            'Helpful questions & answers',
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           ...SeedCatalogService.faqs.map(
             (faq) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Card(
                 clipBehavior: Clip.antiAlias,
                 child: ExpansionTile(
                   shape: const Border(),
                   collapsedShape: const Border(),
-                  tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  iconColor: colors.primary,
+                  collapsedIconColor: colors.primary,
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  title: Text(
-                    faq.question,
-                    style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    faq.topic,
-                    style: textTheme.labelSmall?.copyWith(color: colors.primary),
+                  title: Text(faq.question, style: textTheme.titleSmall),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      faq.topic,
+                      style: textTheme.labelSmall?.copyWith(color: colors.primary),
+                    ),
                   ),
                   children: [
                     Align(

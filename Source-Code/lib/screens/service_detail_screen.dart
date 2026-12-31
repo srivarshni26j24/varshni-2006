@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/service_procedure_model.dart';
 import '../providers/bookmark_provider.dart';
+import '../theme/app_colors.dart';
 import '../widgets/info_section_card.dart';
 import '../widgets/step_tile.dart';
 
@@ -15,8 +16,12 @@ class ServiceDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bookmarks = context.watch<BookmarkProvider>();
     final isSaved = bookmarks.isServiceSaved(service.id);
+    final totalSteps = service.steps.length;
+    final completedSteps = bookmarks.completedStepCount(service.id, totalSteps);
+    final progress = totalSteps == 0 ? 0.0 : completedSteps / totalSteps;
 
     return Scaffold(
       appBar: AppBar(
@@ -25,88 +30,114 @@ class ServiceDetailScreen extends StatelessWidget {
           IconButton(
             tooltip: isSaved ? 'Remove bookmark' : 'Save service',
             onPressed: () => bookmarks.toggleService(service.id),
-            icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_border),
+            icon: Icon(
+              isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+              color: isSaved ? colors.primary : null,
+            ),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          if (service.isSampleData)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: isDark
+                    ? const [Color(0xFF163D6E), Color(0xFF0E2A4D)]
+                    : const [AppColors.accentSky, AppColors.primaryBlueDark],
+              ),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _HeaderBadge(icon: Icons.layers_outlined, label: service.mode.label),
+                    _HeaderBadge(icon: Icons.schedule_rounded, label: service.estimatedTime),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  service.title,
+                  style: textTheme.headlineSmall?.copyWith(color: Colors.white),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  service.agency,
+                  style: textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  service.summary,
+                  style: textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
+                ),
+              ],
+            ),
+          ),
+          if (service.isSampleData) ...[
+            const SizedBox(height: 12),
             Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: colors.secondaryContainer.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(12),
+                color: colors.primaryContainer.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 18, color: colors.onSecondaryContainer),
-                  const SizedBox(width: 8),
+                  Icon(Icons.info_outline_rounded, size: 18, color: colors.primary),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Sample Phase 1 procedure — replace with verified agency steps.',
-                      style: textTheme.labelMedium?.copyWith(color: colors.onSecondaryContainer),
+                      'Sample procedure guide — confirm current fees and steps at the official office.',
+                      style: textTheme.bodySmall?.copyWith(color: colors.onPrimaryContainer),
                     ),
                   ),
                 ],
               ),
             ),
-          Wrap(
-            spacing: 8,
-            children: [
-              Chip(label: Text(service.mode.label)),
-              Chip(label: Text(service.estimatedTime)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            service.title,
-            style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            service.agency,
-            style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-          ),
-          const SizedBox(height: 12),
-          Text(service.summary, style: textTheme.bodyLarge),
-          const SizedBox(height: 16),
+          ],
+          const SizedBox(height: 14),
           InfoSectionCard(
-            title: 'Fees & notes',
+            title: 'Fees & office notes',
             icon: Icons.payments_outlined,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   service.feeSummary,
-                  style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 if (service.officeNote.isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     service.officeNote,
-                    style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                    style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           InfoSectionCard(
             title: 'Documents checklist',
-            icon: Icons.description_outlined,
+            icon: Icons.folder_copy_outlined,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: service.requiredDocuments
                   .map(
                     (doc) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(bottom: 10),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.insert_drive_file_outlined, size: 18, color: colors.secondary),
+                          Icon(Icons.description_outlined, size: 20, color: colors.primary),
                           const SizedBox(width: 10),
                           Expanded(child: Text(doc, style: textTheme.bodyMedium)),
                         ],
@@ -116,21 +147,83 @@ class ServiceDetailScreen extends StatelessWidget {
                   .toList(),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           InfoSectionCard(
-            title: 'Procedure steps (tap to check off)',
+            title: 'Step-by-step instructions',
             icon: Icons.format_list_numbered_rounded,
+            trailing: completedSteps > 0
+                ? TextButton(
+                    onPressed: () => bookmarks.clearStepsFor(service.id),
+                    child: const Text('Reset'),
+                  )
+                : null,
             child: Column(
-              children: List.generate(
-                service.steps.length,
-                (index) => StepTile(
-                  stepNumber: index + 1,
-                  description: service.steps[index],
-                  completed: bookmarks.isStepCompleted(service.id, index),
-                  onToggle: () => bookmarks.toggleStep(service.id, index),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '$completedSteps of $totalSteps steps completed',
+                      style: textTheme.labelMedium?.copyWith(color: colors.primary),
+                    ),
+                    Text(
+                      '${(progress * 100).round()}%',
+                      style: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ],
                 ),
-              ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 8,
+                    backgroundColor: colors.surfaceContainerHighest,
+                    color: AppColors.successGreen,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ...List.generate(
+                  totalSteps,
+                  (index) => StepTile(
+                    stepNumber: index + 1,
+                    description: service.steps[index],
+                    completed: bookmarks.isStepCompleted(service.id, index),
+                    onToggle: () => bookmarks.toggleStep(service.id, index),
+                  ),
+                ),
+              ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderBadge extends StatelessWidget {
+  const _HeaderBadge({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: Colors.white),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.white),
           ),
         ],
       ),

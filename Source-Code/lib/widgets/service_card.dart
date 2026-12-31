@@ -16,6 +16,12 @@ class ServiceCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onToggleSave;
 
+  IconData _iconForMode(ServiceMode mode) => switch (mode) {
+        ServiceMode.online => Icons.language_rounded,
+        ServiceMode.offline => Icons.apartment_rounded,
+        ServiceMode.hybrid => Icons.sync_alt_rounded,
+      };
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -26,13 +32,27 @@ class ServiceCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: colors.secondaryContainer,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      _iconForMode(service.mode),
+                      color: colors.primary,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,20 +63,20 @@ class ServiceCard extends StatelessWidget {
                           children: [
                             _MetaPill(
                               label: service.mode.label,
-                              background: colors.secondaryContainer,
-                              foreground: colors.onSecondaryContainer,
+                              background: colors.primaryContainer,
+                              foreground: colors.onPrimaryContainer,
                             ),
                             _MetaPill(
-                              label: '${service.steps.length} steps',
+                              label: '${service.steps.length} easy steps',
                               background: colors.surfaceContainerHighest,
                               foreground: colors.onSurfaceVariant,
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         Text(
                           service.title,
-                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -70,32 +90,42 @@ class ServiceCard extends StatelessWidget {
                     tooltip: isSaved ? 'Remove bookmark' : 'Save service',
                     onPressed: onToggleSave,
                     icon: Icon(
-                      isSaved ? Icons.bookmark : Icons.bookmark_border,
+                      isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
                       color: isSaved ? colors.primary : colors.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Text(
                 service.summary,
                 style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(Icons.schedule_outlined, size: 16, color: colors.onSurfaceVariant),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      service.estimatedTime,
-                      style: textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.schedule_rounded, size: 18, color: colors.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        service.estimatedTime,
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
-                  Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
-                ],
+                    Icon(Icons.arrow_forward_rounded, size: 18, color: colors.primary),
+                  ],
+                ),
               ),
             ],
           ),
@@ -119,17 +149,14 @@ class _MetaPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w700,
-            ),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: foreground),
       ),
     );
   }

@@ -20,6 +20,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final bookmarks = context.watch<BookmarkProvider>();
     final filteredServices = _selectedMode == null
         ? SeedCatalogService.services
@@ -37,10 +39,17 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ],
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Text(
+              'Step-by-step instructions to complete common services smoothly.',
+              style: textTheme.bodySmall,
+            ),
+          ),
           SizedBox(
-            height: 44,
+            height: 50,
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -48,7 +57,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 FilterChip(
                   selected: _selectedMode == null,
                   showCheckmark: false,
-                  label: const Text('All modes'),
+                  label: Text(
+                    'All modes',
+                    style: TextStyle(
+                      color: _selectedMode == null ? colors.onPrimary : colors.onSurface,
+                      fontWeight: _selectedMode == null ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
                   onSelected: (_) => setState(() => _selectedMode = null),
                 ),
                 const SizedBox(width: 8),
@@ -58,7 +73,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     child: FilterChip(
                       selected: _selectedMode == mode,
                       showCheckmark: false,
-                      label: Text(mode.label),
+                      label: Text(
+                        mode.label,
+                        style: TextStyle(
+                          color: _selectedMode == mode ? colors.onPrimary : colors.onSurface,
+                          fontWeight: _selectedMode == mode ? FontWeight.w700 : FontWeight.w600,
+                        ),
+                      ),
                       onSelected: (_) => setState(() => _selectedMode = mode),
                     ),
                   ),
@@ -66,20 +87,20 @@ class _ServicesScreenState extends State<ServicesScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Expanded(
             child: filteredServices.isEmpty
                 ? EmptyStateView(
                     icon: Icons.assignment_late_outlined,
                     title: 'No procedures match this mode',
-                    subtitle: 'Switch back to All modes to view available sample guides.',
+                    subtitle: 'Switch back to All modes to view every available guide.',
                     actionLabel: 'Show all',
                     onAction: () => setState(() => _selectedMode = null),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                     itemCount: filteredServices.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, index) {
                       final service = filteredServices[index];
                       return ServiceCard(

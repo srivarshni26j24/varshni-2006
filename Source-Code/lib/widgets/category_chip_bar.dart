@@ -16,8 +16,9 @@ class CategoryChipBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return SizedBox(
-      height: 44,
+      height: 50,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -29,8 +30,18 @@ class CategoryChipBar extends StatelessWidget {
           return FilterChip(
             selected: isSelected,
             showCheckmark: false,
-            avatar: Icon(category.icon, size: 18),
-            label: Text(category.label),
+            avatar: Icon(
+              category.icon,
+              size: 19,
+              color: isSelected ? colors.onPrimary : colors.primary,
+            ),
+            label: Text(
+              category.label,
+              style: TextStyle(
+                color: isSelected ? colors.onPrimary : colors.onSurface,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
             onSelected: (_) => onSelected(category.id),
           );
         },

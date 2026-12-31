@@ -21,6 +21,7 @@ class SchemesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final bookmarks = context.watch<BookmarkProvider>();
     final filteredSchemes = selectedCategoryId == AppConstants.categoryAll
         ? SeedCatalogService.schemes
@@ -40,27 +41,34 @@ class SchemesScreen extends StatelessWidget {
         ],
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Text(
+              'Pick a category to explore benefits, eligibility, and required papers.',
+              style: textTheme.bodySmall,
+            ),
+          ),
           CategoryChipBar(
             categories: SeedCatalogService.categories,
             selectedId: selectedCategoryId,
             onSelected: onCategoryChanged,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Expanded(
             child: filteredSchemes.isEmpty
                 ? EmptyStateView(
                     icon: Icons.filter_alt_off_outlined,
                     title: 'No schemes in this category yet',
-                    subtitle: 'Sample entries are shown for Phase 1 foundation. Try switching back to All.',
+                    subtitle: 'Sample entries are shown for now. Tap below to view all available schemes.',
                     actionLabel: 'Show all schemes',
                     onAction: () => onCategoryChanged(AppConstants.categoryAll),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                     itemCount: filteredSchemes.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, index) {
                       final scheme = filteredSchemes[index];
                       return SchemeCard(

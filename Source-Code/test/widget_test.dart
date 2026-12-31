@@ -1,12 +1,16 @@
 import 'package:benivo/app.dart';
+import 'package:benivo/providers/app_settings_provider.dart';
 import 'package:benivo/providers/bookmark_provider.dart';
 import 'package:benivo/utils/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('BENIVO shell renders bottom navigation and switches tabs', (tester) async {
+  testWidgets('BENIVO opens in blue-and-white light theme and navigates smoothly', (tester) async {
     await tester.pumpWidget(const BenivoApp());
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.light);
 
     expect(find.text('BENIVO'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
@@ -27,7 +31,7 @@ void main() {
     expect(find.text('Quick Reference'), findsOneWidget);
   });
 
-  testWidgets('Scheme detail navigation and bookmark toggle work', (tester) async {
+  testWidgets('Scheme detail navigation, progress, and bookmark toggle work', (tester) async {
     await tester.pumpWidget(const BenivoApp());
 
     await tester.tap(find.text('Schemes'));
@@ -37,7 +41,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Scheme Details'), findsOneWidget);
-    expect(find.text('Eligibility'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Who can apply'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Who can apply'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Required documents'),
@@ -46,26 +55,41 @@ void main() {
     );
     expect(find.text('Required documents'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.bookmark_border));
+    await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.bookmark), findsOneWidget);
+    expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
   });
 
-  testWidgets('Settings screen toggles theme mode', (tester) async {
+  testWidgets('Settings screen toggles theme mode and text size', (tester) async {
     await tester.pumpWidget(const BenivoApp());
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Display & readability'), findsOneWidget);
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.text('Large'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Preview:'), findsOneWidget);
   });
 
-  test('BookmarkProvider toggles saved items and step completion', () async {
+  test('AppSettingsProvider changes theme and text scale', () async {
+    final provider = AppSettingsProvider();
+    expect(provider.themeMode, ThemeMode.light);
+    expect(provider.textScale, AppTextScale.standard);
+
+    await provider.setThemeMode(ThemeMode.dark);
+    await provider.setTextScale(AppTextScale.large);
+    expect(provider.themeMode, ThemeMode.dark);
+    expect(provider.textScale, AppTextScale.large);
+  });
+
+  test('BookmarkProvider toggles saved items, step counts, and reset', () async {
     final provider = BookmarkProvider();
     expect(provider.totalSavedCount, 0);
 
@@ -76,7 +100,12 @@ void main() {
     expect(provider.totalSavedCount, 2);
 
     await provider.toggleStep('scheme-1', 0);
+    await provider.toggleStep('scheme-1', 2);
     expect(provider.isStepCompleted('scheme-1', 0), isTrue);
+    expect(provider.completedStepCount('scheme-1', 4), 2);
+
+    await provider.clearStepsFor('scheme-1');
+    expect(provider.completedStepCount('scheme-1', 4), 0);
 
     await provider.toggleScheme('scheme-1');
     expect(provider.isSchemeSaved('scheme-1'), isFalse);

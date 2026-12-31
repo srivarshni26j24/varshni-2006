@@ -31,6 +31,15 @@ class BenivoApp extends StatelessWidget {
             themeMode: settings.themeMode,
             initialRoute: AppRoutes.home,
             onGenerateRoute: AppRouter.onGenerateRoute,
+            builder: (context, child) {
+              final mediaQuery = MediaQuery.of(context);
+              final systemScale = mediaQuery.textScaler.scale(1.0);
+              final combined = (systemScale * settings.textScale.factor).clamp(0.9, 1.5);
+              return MediaQuery(
+                data: mediaQuery.copyWith(textScaler: TextScaler.linear(combined)),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
           );
         },
       ),

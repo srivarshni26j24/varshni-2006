@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_colors.dart';
+
 class StepTile extends StatelessWidget {
   const StepTile({
     super.key,
@@ -19,44 +21,59 @@ class StepTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return InkWell(
-      onTap: onToggle,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 28,
-              height: 28,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: completed ? colors.primary : colors.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: completed
-                  ? Icon(Icons.check, size: 16, color: colors.onPrimary)
-                  : Text(
-                      '$stepNumber',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colors.onPrimaryContainer,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+          decoration: BoxDecoration(
+            color: completed
+                ? AppColors.successGreen.withValues(alpha: 0.08)
+                : colors.surfaceContainerHighest.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: completed
+                  ? AppColors.successGreen.withValues(alpha: 0.45)
+                  : colors.outline.withValues(alpha: 0.6),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                description,
-                style: textTheme.bodyMedium?.copyWith(
-                  decoration: completed ? TextDecoration.lineThrough : null,
-                  color: completed ? colors.onSurfaceVariant : colors.onSurface,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: completed ? AppColors.successGreen : colors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: completed
+                    ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
+                    : Text(
+                        '$stepNumber',
+                        style: textTheme.labelLarge?.copyWith(color: colors.onPrimary),
+                      ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    description,
+                    style: textTheme.bodyMedium?.copyWith(
+                      decoration: completed ? TextDecoration.lineThrough : null,
+                      color: completed ? colors.onSurfaceVariant : colors.onSurface,
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

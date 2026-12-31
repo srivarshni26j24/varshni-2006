@@ -27,6 +27,14 @@ class BookmarkProvider extends ChangeNotifier {
     return _completedStepKeys.contains('$parentId:$stepIndex');
   }
 
+  int completedStepCount(String parentId, int totalSteps) {
+    var count = 0;
+    for (var i = 0; i < totalSteps; i++) {
+      if (isStepCompleted(parentId, i)) count++;
+    }
+    return count;
+  }
+
   Future<void> toggleScheme(String id) async {
     if (!_schemeIds.add(id)) {
       _schemeIds.remove(id);
@@ -48,6 +56,15 @@ class BookmarkProvider extends ChangeNotifier {
     if (!_completedStepKeys.add(key)) {
       _completedStepKeys.remove(key);
     }
+    notifyListeners();
+    await _storage?.saveStringSet(AppConstants.completedStepKeysKey, _completedStepKeys);
+  }
+
+  Future<void> clearStepsFor(String parentId) async {
+    final prefix = '$parentId:';
+    final before = _completedStepKeys.length;
+    _completedStepKeys.removeWhere((key) => key.startsWith(prefix));
+    if (_completedStepKeys.length == before) return;
     notifyListeners();
     await _storage?.saveStringSet(AppConstants.completedStepKeysKey, _completedStepKeys);
   }

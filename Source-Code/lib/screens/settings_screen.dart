@@ -10,35 +10,42 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<AppSettingsProvider>();
+    final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           Text(
-            'Appearance',
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            'Display & readability',
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('App theme'),
-                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Icon(Icons.palette_outlined, color: colors.primary),
+                      const SizedBox(width: 10),
+                      Text('App theme', style: textTheme.titleMedium),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Blue & white Light theme is recommended for bright readability.',
+                    style: textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<ThemeMode>(
                       segments: const [
-                        ButtonSegment(
-                          value: ThemeMode.system,
-                          icon: Icon(Icons.brightness_auto_outlined),
-                          label: Text('System'),
-                        ),
                         ButtonSegment(
                           value: ThemeMode.light,
                           icon: Icon(Icons.light_mode_outlined),
@@ -48,6 +55,11 @@ class SettingsScreen extends StatelessWidget {
                           value: ThemeMode.dark,
                           icon: Icon(Icons.dark_mode_outlined),
                           label: Text('Dark'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto_outlined),
+                          label: Text('System'),
                         ),
                       ],
                       selected: {settings.themeMode},
@@ -60,31 +72,85 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.text_fields_rounded, color: colors.primary),
+                      const SizedBox(width: 10),
+                      Text('Reading text size', style: textTheme.titleMedium),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Make text larger for more comfortable reading across all screens.',
+                    style: textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<AppTextScale>(
+                      segments: AppTextScale.values
+                          .map(
+                            (scale) => ButtonSegment<AppTextScale>(
+                              value: scale,
+                              label: Text(scale.label),
+                            ),
+                          )
+                          .toList(),
+                      selected: {settings.textScale},
+                      onSelectionChanged: (selection) {
+                        settings.setTextScale(selection.first);
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      'Preview: Follow these steps to prepare your documents clearly.',
+                      style: textTheme.bodyMedium?.copyWith(color: colors.onPrimaryContainer),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
           Text(
             'About',
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 10),
-          const Card(
+          const SizedBox(height: 12),
+          Card(
             child: Column(
               children: [
                 ListTile(
-                  leading: Icon(Icons.apps_rounded),
-                  title: Text(AppConstants.appName),
-                  subtitle: Text(AppConstants.appTagline),
+                  leading: Icon(Icons.account_balance_rounded, color: colors.primary),
+                  title: const Text(AppConstants.appName),
+                  subtitle: const Text(AppConstants.appTagline),
                 ),
-                Divider(),
+                const Divider(),
                 ListTile(
-                  leading: Icon(Icons.tag_rounded),
-                  title: Text('Version'),
-                  subtitle: Text('${AppConstants.appVersion} (Phase 1 Foundation)'),
+                  leading: Icon(Icons.tag_rounded, color: colors.primary),
+                  title: const Text('Version'),
+                  subtitle: const Text(AppConstants.appVersion),
                 ),
-                Divider(),
+                const Divider(),
                 ListTile(
-                  leading: Icon(Icons.android_rounded),
-                  title: Text('Application ID'),
-                  subtitle: Text(AppConstants.appPackageId),
+                  leading: Icon(Icons.android_rounded, color: colors.primary),
+                  title: const Text('Application ID'),
+                  subtitle: const Text(AppConstants.appPackageId),
                 ),
               ],
             ),

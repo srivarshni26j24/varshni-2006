@@ -14,12 +14,13 @@ class LocalStorageService {
     return LocalStorageService(prefs);
   }
 
+  /// Defaults to light mode so BENIVO opens with its signature blue-and-white theme.
   ThemeMode loadThemeMode() {
     final stored = _prefs.getString(AppConstants.themeModeKey);
     return switch (stored) {
-      'light' => ThemeMode.light,
+      'system' => ThemeMode.system,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      _ => ThemeMode.light,
     };
   }
 
@@ -30,6 +31,18 @@ class LocalStorageService {
       ThemeMode.system => 'system',
     };
     await _prefs.setString(AppConstants.themeModeKey, value);
+  }
+
+  double loadTextScale() {
+    final stored = _prefs.getDouble(AppConstants.textScaleKey);
+    if (stored == null || stored < 0.9 || stored > 1.35) {
+      return 1.0;
+    }
+    return stored;
+  }
+
+  Future<void> saveTextScale(double scale) async {
+    await _prefs.setDouble(AppConstants.textScaleKey, scale);
   }
 
   Set<String> loadStringSet(String key) {
