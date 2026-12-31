@@ -10,6 +10,7 @@ abstract final class AppRoutes {
   static const String eligibility = '/eligibility';
   static const String guidance = '/guidance';
   static const String documents = '/documents';
+  static const String applicationGuidance = '/apply-guide';
   static const String search = '/search';
   static const String savedItems = '/saved';
   static const String reference = '/reference';

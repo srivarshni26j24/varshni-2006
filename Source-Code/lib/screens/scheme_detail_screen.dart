@@ -311,6 +311,10 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
             InfoSectionCard(
               title: 'Official reference links',
               icon: Icons.link_rounded,
+              trailing: TextButton(
+                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.applicationGuidance),
+                child: const Text('Apply guide'),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

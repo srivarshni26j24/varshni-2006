@@ -382,6 +382,27 @@ void main() {
     expect(find.text('1 of 4 documents ready'), findsOneWidget);
   });
 
+  testWidgets('Application Guidance toggles Online/Offline and lists verified portals', (tester) async {
+    await tester.pumpWidget(const BenivoApp(initialRoute: AppRoutes.applicationGuidance));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Application Guidance'), findsOneWidget);
+    expect(find.text('Online application steps'), findsOneWidget);
+    expect(find.text('0 of 7 steps completed'), findsOneWidget);
+
+    await tester.tap(find.text('Offline Process'));
+    await tester.pumpAndSettle();
+    expect(find.text('Offline (in-person) steps'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Verified official portals'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('National Portal of India'), findsOneWidget);
+    expect(find.text('https://www.myscheme.gov.in'), findsOneWidget);
+  });
+
   test('Validators normalize queries and validate HTTPS URLs', () {
     expect(Validators.normalizeQuery('  Health Card  '), 'health card');
     expect(Validators.isValidHttpsUrl('https://example.gov/scheme'), isTrue);

@@ -4,6 +4,7 @@ import '../models/category_item.dart';
 import '../models/scheme_model.dart';
 import '../models/service_procedure_model.dart';
 import '../screens/app_shell.dart';
+import '../screens/application_guidance_screen.dart';
 import '../screens/category_schemes_screen.dart';
 import '../screens/documents_guide_screen.dart';
 import '../screens/eligibility_guide_screen.dart';
@@ -120,6 +121,12 @@ abstract final class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const DocumentsGuideScreen(),
+        );
+
+      case AppRoutes.applicationGuidance:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ApplicationGuidanceScreen(),
         );
 
       case AppRoutes.settings:

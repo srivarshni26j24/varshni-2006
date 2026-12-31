@@ -70,6 +70,8 @@ abstract final class GuidanceDataService {
         'Double-check uploads and pay only the official statutory fee',
       ],
       icon: Icons.send_rounded,
+      actionLabel: 'Online & offline guide',
+      actionRoute: AppRoutes.applicationGuidance,
     ),
     GuidanceStage(
       stageNumber: 5,
